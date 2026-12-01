@@ -4,7 +4,7 @@
 <div class="rounded-xl border border-sky-200 bg-white overflow-hidden">
   <div class="px-4 py-3 border-b border-sky-100">
     <p class="text-sm font-semibold text-sky-950">Cartaz MESC (PNG)</p>
-    <p class="text-xs text-stone-600 mt-0.5">Gerado com os mesmos dados do Briefing, no modelo aprovado.</p>
+    <p class="text-xs text-stone-600 mt-0.5">Gerado no modelo aprovado e guardado no armazenamento (bucket).</p>
   </div>
   <div class="px-4 py-3 space-y-3">
     <% if flash[:cartaz_problemas].present? %>
@@ -18,12 +18,12 @@
 
     <% unless pronto %>
       <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        <p class="font-semibold">Geração bloqueada: o checklist do Briefing precisa estar todo verde.</p>
+        <p class="font-semibold">Geração bloqueada: o checklist (logo abaixo) precisa estar todo verde.</p>
         <ul class="list-disc pl-5 mt-1">
           <% pendentes = [Liturgia::BriefingChecklist::Item.new(label: "Liturgia validada", detail: "Valide a liturgia")] if pendentes.empty? %>
           <% pendentes.each do |i| %><li><%= i.label %> — <%= i.detail %></li><% end %>
         </ul>
-        <%= link_to "Ver checklist no Briefing", admin_liturgia_dia_path(liturgia_dia, aba: "briefing"), class: "inline-block mt-2 text-sm font-medium underline" %>
+
       </div>
     <% end %>
 

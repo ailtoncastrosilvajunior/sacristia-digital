@@ -29,7 +29,7 @@ module Liturgia
       @cartaz.igmr_numero
     end
 
-    def volta_liturgia_path(aba: "briefing")
+    def volta_liturgia_path(aba: "cartaz")
       admin_liturgia_dia_path(@ld, aba: aba)
     end
 
