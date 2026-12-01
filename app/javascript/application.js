@@ -76,7 +76,10 @@ document.addEventListener("turbo:before-fetch-response", (event) => {
   const resp = event.detail.fetchResponse
   if (resp && resp.statusCode >= 500) {
     resp.responseText.then((txt) => {
-      if (!txt || txt.trim().length === 0) recarregarUmaVez(resp.location?.href)
+      // Em envio de formulário o endereço da resposta só aceita POST/PATCH: abri-lo de novo
+      // daria 404 e esconderia o erro original. Nesse caso recarrega a página atual.
+      const destino = event.target instanceof HTMLFormElement ? window.location.href : resp.location?.href
+      if (!txt || txt.trim().length === 0) recarregarUmaVez(destino)
     })
   }
 })

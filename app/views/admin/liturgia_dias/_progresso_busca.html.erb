@@ -1,0 +1,35 @@
+<%# Falhas de dias que depois foram buscados individualmente deixam de aparecer. %>
+<% falhas = progresso.falhas.reject { |f| @dias.any? { |data, reg| data == f.data && reg } } %>
+<% tom = if progresso.em_andamento?
+     { caixa: "border-sky-200 bg-sky-50", texto: "text-sky-900", barra: "bg-sky-600" }
+   elsif progresso.interrompida? || falhas.any?
+     { caixa: "border-amber-200 bg-amber-50", texto: "text-amber-900", barra: "bg-amber-500" }
+   else
+     { caixa: "border-emerald-200 bg-emerald-50", texto: "text-emerald-900", barra: "bg-emerald-600" }
+   end %>
+<section class="rounded-2xl border px-4 py-3 <%= tom[:caixa] %> <%= tom[:texto] %>" role="status">
+  <div class="flex items-center justify-between gap-3 text-sm font-semibold">
+    <p>
+      <% if progresso.em_andamento? %>
+        Buscando leituras do mês…
+      <% elsif progresso.interrompida? %>
+        A busca parou antes do fim. Clique em "Buscar leituras do mês" para continuar.
+      <% elsif falhas.any? %>
+        Busca concluída. <%= falhas.size == 1 ? "1 dia falhou" : "#{falhas.size} dias falharam" %>.
+      <% else %>
+        Busca concluída.
+      <% end %>
+    </p>
+    <p class="shrink-0 tabular-nums"><%= progresso.processados %> de <%= progresso.total %></p>
+  </div>
+  <div class="mt-2 h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= progresso.percentual %>">
+    <div class="h-full rounded-full transition-all <%= tom[:barra] %>" style="width: <%= progresso.percentual %>%"></div>
+  </div>
+  <% if falhas.any? %>
+    <ul class="mt-2 max-h-24 overflow-y-auto text-xs space-y-0.5">
+      <% falhas.each do |falha| %>
+        <li><strong><%= l(falha.data, format: "%d/%m") %></strong>: <%= falha.mensagem %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -26,6 +26,21 @@ module Liturgia
       @forcar = forcar
     end
 
+    # Busca de novo só o santo (nome, resumo e foto) e sobrescreve o que houver, a pedido do usuário.
+    def self.buscar_santo(liturgia_dia)
+      santo = SantoCancaoNovaClient.buscar(liturgia_dia.data)
+      liturgia_dia.santo_nome = santo.nome
+      liturgia_dia.santo_descricao = santo.descricao
+      liturgia_dia.imagem_santo.purge if santo.imagem_url.present? && liturgia_dia.imagem_santo.attached?
+      new(liturgia_dia.data).send(:anexar_imagem_santo, liturgia_dia, santo.imagem_url) if santo.imagem_url.present?
+      liturgia_dia.divergencias = Array(liturgia_dia.divergencias).reject { |d| d.start_with?("Santo do dia não encontrado") }
+      liturgia_dia.reabrir_status_se_alterado!
+      liturgia_dia.save!
+      Resposta.new(liturgia_dia: liturgia_dia, status: :atualizada)
+    rescue Erro, ActiveRecord::RecordInvalid => e
+      Resposta.new(liturgia_dia: liturgia_dia, status: :erro, mensagem: e.message)
+    end
+
     def call
       registro = LiturgiaDia.find_or_initialize_by(data: @data)
       if registro.persisted? && registro.validada? && !@forcar
@@ -57,6 +72,10 @@ module Liturgia
       Resposta.new(liturgia_dia: registro, status: status)
     rescue Erro, ActiveRecord::RecordInvalid => e
       Resposta.new(liturgia_dia: registro, status: :erro, mensagem: e.message)
+    rescue StandardError => e
+      # Erro não previsto também vira mensagem na tela, em vez de erro 500.
+      Rails.logger.error("[Liturgia] #{@data}: #{e.class}: #{e.message}\n#{e.backtrace&.first(10)&.join("\n")}")
+      Resposta.new(liturgia_dia: registro, status: :erro, mensagem: "Erro inesperado (#{e.class}).")
     end
 
     private
@@ -67,13 +86,20 @@ module Liturgia
       nil
     end
 
+    # Preenche só o que está vazio, para não desfazer edição manual do santo.
+    # Sem link no calendário da Canção Nova, o dia fica sem santo e com aviso para revisão.
     def aplicar_santo(registro)
+      return if registro.santo_nome.present? && registro.imagem_santo.attached? && registro.santo_descricao.present?
+
       santo = SantoCancaoNovaClient.buscar(@data)
-      registro.santo_nome = santo.nome
-      registro.santo_descricao = santo.descricao if santo.descricao.present?
-      anexar_imagem_santo(registro, santo.imagem_url) if santo.imagem_url.present?
+      registro.santo_nome = santo.nome if registro.santo_nome.blank?
+      registro.santo_descricao = santo.descricao if registro.santo_descricao.blank? && santo.descricao.present?
+      anexar_imagem_santo(registro, santo.imagem_url) if santo.imagem_url.present? && !registro.imagem_santo.attached?
     rescue Erro => e
       Rails.logger.warn("[Liturgia] Santo do dia #{@data}: #{e.message}")
+      return if registro.santo_nome.present?
+
+      registro.divergencias = Array(registro.divergencias) + ["Santo do dia não encontrado na Canção Nova: preencha à mão."]
     end
 
     def aplicar_auto_validacao(registro)

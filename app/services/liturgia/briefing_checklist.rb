@@ -20,6 +20,11 @@ module Liturgia
       items.none? { |i| i.bloqueia && !i.ok }
     end
 
+    # Todos os itens verdes: pré-requisito para gerar o cartaz.
+    def completo?
+      items.all?(&:ok)
+    end
+
     def igmr_numero
       @cartaz.igmr_numero
     end

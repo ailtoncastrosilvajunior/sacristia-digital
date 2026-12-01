@@ -39,13 +39,20 @@ module Liturgia
         linhas << "IGMR n. #{@cartaz.igmr_numero} — cadastrar no app"
       end
       linhas << ""
-      linhas << "ESCALA DOS MESC (uma linha por celebração; ministros separados por |)"
+      linhas << "ESCALA DOS MESC (somente celebrações ordinárias, sem eventos extra; uma linha por celebração; ministros separados por |)"
       if @cartaz.linhas_escala.any?
         @cartaz.linhas_escala.each do |ev|
           linhas << "#{ev.horario} | #{ev.presidente} | #{ev.ministros_celula}"
         end
       else
         linhas << "— Nenhuma celebração na escala deste dia —"
+      end
+      linhas << ""
+      linhas << "PLANTÃO DA ESCALA EXTRA (segunda tabela, separada da escala das celebrações; ministros separados por |)"
+      if @cartaz.plantao
+        linhas << "#{@cartaz.plantao.rotulo} | #{@cartaz.plantao.ministros.join(' | ')}"
+      else
+        linhas << "— Nenhum ministro de plantão neste dia (omita esta tabela) —"
       end
       linhas << ""
       linhas << "Rodapé fixo: FACE DE CRISTO RESPLANDECEI EM NÓS"
