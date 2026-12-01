@@ -141,7 +141,7 @@ module Admin
         redirect_to admin_liturgia_dia_path(@liturgia_dia), alert: "Informe o nome do santo do dia antes de validar (imagem é opcional)."
       else
         @liturgia_dia.validar!(current_user)
-        redirect_to admin_liturgia_dias_path(mes: @liturgia_dia.data.strftime("%Y-%m")), notice: "Liturgia de #{I18n.l(@liturgia_dia.data)} validada e liberada aos ministros."
+        redirect_to admin_liturgia_dia_path(@liturgia_dia), notice: "Liturgia de #{I18n.l(@liturgia_dia.data)} validada e liberada aos ministros."
       end
     end
 
