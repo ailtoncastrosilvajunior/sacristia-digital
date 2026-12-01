@@ -52,18 +52,16 @@
             <span class="inline-block h-2 w-2 rounded-full bg-amber-500" title="Parágrafo pendente"></span>
           <% end %>
         </button>
-        <button type="button" role="tab" id="tab-briefing-show" data-tabs-target="tab" data-tabs-tab-value="briefing" data-action="tabs#select"
-                aria-controls="panel-briefing-show" class="<%= tab_btn %> bg-white text-stone-700 border border-stone-200 hover:bg-stone-50">
-          Briefing
-          <% if @liturgia_dia.validada? && briefing_checklist && !briefing_checklist.briefing_liberado? %>
-            <span class="inline-block h-2 w-2 rounded-full bg-amber-500" title="IGMR pendente para o briefing"></span>
-          <% elsif !@liturgia_dia.validada? %>
-            <span class="inline-block h-2 w-2 rounded-full bg-stone-400" title="Valide a liturgia"></span>
-          <% end %>
-        </button>
         <button type="button" role="tab" id="tab-cartaz-show" data-tabs-target="tab" data-tabs-tab-value="cartaz" data-action="tabs#select"
                 aria-controls="panel-cartaz-show" class="<%= tab_btn %> bg-white text-stone-700 border border-stone-200 hover:bg-stone-50">
           Cartaz
+          <% if @liturgia_dia.cartaz_whatsapp.attached? %>
+            <span class="inline-block h-2 w-2 rounded-full bg-emerald-500" title="Cartaz gerado"></span>
+          <% elsif !@liturgia_dia.validada? %>
+            <span class="inline-block h-2 w-2 rounded-full bg-stone-400" title="Valide a liturgia"></span>
+          <% elsif briefing_checklist && !briefing_checklist.briefing_liberado? %>
+            <span class="inline-block h-2 w-2 rounded-full bg-amber-500" title="IGMR pendente para o cartaz"></span>
+          <% end %>
         </button>
       </div>
     </div>
@@ -78,11 +76,9 @@
       <div role="tabpanel" id="panel-igmr-show" data-tabs-target="panel" data-tabs-panel-value="igmr" aria-labelledby="tab-igmr-show" class="space-y-4" <%= "hidden" unless aba_ativa == "igmr" %>>
         <%= render "admin/liturgia_dias/show_tab_igmr", liturgia_dia: @liturgia_dia, igmr_paragrafo: @igmr_paragrafo, igmr_numero: @igmr_numero %>
       </div>
-      <div role="tabpanel" id="panel-briefing-show" data-tabs-target="panel" data-tabs-panel-value="briefing" aria-labelledby="tab-briefing-show" class="space-y-4" <%= "hidden" unless aba_ativa == "briefing" %>>
-        <%= render "admin/liturgia_dias/show_tab_briefing", liturgia_dia: @liturgia_dia %>
-      </div>
       <div role="tabpanel" id="panel-cartaz-show" data-tabs-target="panel" data-tabs-panel-value="cartaz" aria-labelledby="tab-cartaz-show" class="space-y-4" <%= "hidden" unless aba_ativa == "cartaz" %>>
         <%= render "admin/liturgia_dias/show_tab_cartaz", liturgia_dia: @liturgia_dia %>
+        <%= render "admin/liturgia_dias/show_tab_briefing", liturgia_dia: @liturgia_dia %>
       </div>
     </div>
   </div>

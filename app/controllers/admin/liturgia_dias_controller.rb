@@ -20,7 +20,8 @@ module Admin
     def show
       @igmr_numero = Liturgia::IgmrRotacao.numero_para(@liturgia_dia.data)
       @igmr_paragrafo = IgmrParagrafo.find_by(numero: @igmr_numero)
-      @aba = %w[liturgia santo igmr briefing cartaz].include?(params[:aba].to_s) ? params[:aba] : "liturgia"
+      aba = params[:aba].to_s == "briefing" ? "cartaz" : params[:aba].to_s # briefing agora vive na aba Cartaz
+      @aba = %w[liturgia santo igmr cartaz].include?(aba) ? aba : "liturgia"
     end
 
     def cartaz
