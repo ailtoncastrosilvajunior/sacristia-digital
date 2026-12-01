@@ -7,9 +7,11 @@ module Liturgia
         Array(ministros).join(" | ")
       end
     end
+    # Ministros de plantão (escala extra) que cobrem o dia; rotulo = "Dias 01 a 07".
+    Plantao = Struct.new(:rotulo, :ministros, keyword_init: true)
     LinhaLeitura = Struct.new(:rotulo, :referencia, :trecho, keyword_init: true)
 
-    attr_reader :liturgia, :igmr, :eventos, :linhas_escala, :linhas_leitura
+    attr_reader :liturgia, :igmr, :eventos, :linhas_escala, :linhas_leitura, :plantao
 
     def self.build(liturgia, trecho_max: 95)
       new(liturgia, trecho_max: trecho_max).tap(&:load!)
@@ -22,12 +24,14 @@ module Liturgia
       @eventos = []
       @linhas_escala = []
       @linhas_leitura = []
+      @plantao = nil
     end
 
     def load!
       @eventos = eventos_do_dia
       @linhas_escala = @eventos.map { |ev| linha_escala(ev) }
       @linhas_leitura = leituras_para_cartaz
+      @plantao = plantao_do_dia
     end
 
     def igmr_numero
@@ -50,10 +54,22 @@ module Liturgia
 
       comp.evento_escalas
           .nao_cancelados
+          .ordinarios
           .where(data: liturgia.data)
           .includes(:sacerdote, :tipo_servico, escala_ministros: :ministro)
           .order(:horario)
           .select(&:requer_ministros?)
+    end
+
+    def plantao_do_dia
+      comp = CompetenciaMensal.find_by(ano: liturgia.data.year, mes: liturgia.data.month)
+      periodo = comp&.plantao_para_dia(liturgia.data)
+      return if periodo.nil?
+
+      nomes = periodo.ministros.map { |m| m.nome.to_s.split.first.presence || m.nome }.sort_by(&:downcase)
+      return if nomes.empty?
+
+      Plantao.new(rotulo: periodo.rotulo, ministros: nomes)
     end
 
     def linha_escala(evento)

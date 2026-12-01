@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>cartaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@1,500&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Oswald:wght@600&family=Playfair+Display:ital,wght@0,900;1,700&display=block" rel="stylesheet">
+<script>/*__DADOS__*/</script>
+<style>
+  :root {
+    --navy: #1B2A4E;
+    --gold: #B8913A;
+    --gold-soft: #D9C089;
+    --red: #A3201C;
+    --cream: #FBF6EC;
+    --card: #FFFFFF;
+    --line: #E8DCC0;
+    --cor-bg: #F1E6F7; --cor-border: #C9A8DC; --cor-dot: #6B1FA0;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; background: var(--cream); }
+  body { font-family: 'Merriweather', Georgia, serif; color: var(--navy); overflow: hidden; }
+  #page { position: relative; width: 1080px; padding: 0 54px; background:
+      radial-gradient(ellipse at 75% 0%, #F6E9C8 0%, rgba(246,233,200,0) 55%),
+      linear-gradient(#FBF4E4, var(--cream) 600px); }
+
+  /* ---------- Cabeçalho ---------- */
+  .bg-church { position: absolute; right: 0; top: 30px; width: 500px; height: 620px; opacity: .16; pointer-events: none; }
+  header { position: relative; height: 282px; display: flex; }
+  .ost { position: absolute; left: 12px; top: 44px; width: 100px; height: 160px; }
+  .brand { position: absolute; left: 148px; top: 40px; }
+  .brand h1 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 128px; line-height: 1; letter-spacing: 2px; color: var(--navy); }
+  .brand h2 { font-family: 'Cinzel', serif; font-weight: 700; font-size: 44px; letter-spacing: 3px; color: var(--gold); margin-top: 2px; white-space: nowrap; }
+  .brand p { font-family: 'Merriweather', serif; font-weight: 700; font-size: 15px; letter-spacing: .3px; line-height: 1.35; margin-top: 8px; }
+  .quote { position: absolute; right: 0; top: 76px; width: 300px; padding: 14px 16px; text-align: center;
+           background: rgba(255,255,255,.45); border-radius: 14px; }
+  .quote q { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 33px; line-height: 1.22; color: var(--navy); quotes: "“" "”"; }
+  .quote hr { border: 0; border-top: 2px solid var(--gold-soft); width: 150px; margin: 8px auto 6px; }
+  .quote cite { font-family: 'Cormorant Garamond', serif; font-style: normal; font-weight: 500; font-size: 28px; color: var(--gold); }
+
+  /* ---------- Bloco superior ---------- */
+  .top { position: relative; display: flex; gap: 28px; height: var(--top-h, 520px); }
+  .left { width: 502px; display: flex; flex-direction: column; gap: 14px; }
+  .box { background: var(--card); border: 2px solid var(--gold-soft); border-radius: 18px; }
+  .date { height: 78px; display: flex; align-items: center; gap: 22px; padding: 0 24px; font-weight: 700; font-size: 34px; white-space: nowrap; }
+  .date .sep { color: var(--gold); margin: 0 4px; font-weight: 400; }
+  .celeb { flex: 1; display: flex; align-items: center; gap: 22px; padding: 18px 20px 18px 26px; }
+  .celeb .txt { flex: 1; font-weight: 700; font-size: 32px; line-height: 1.22; color: var(--red); overflow: hidden; max-height: 168px; }
+  .cor { height: 66px; display: flex; align-items: center; gap: 18px; padding: 0 20px; background: var(--cor-bg); border-color: var(--cor-border);
+         font-family: 'Merriweather', serif; font-weight: 700; font-size: 25px; letter-spacing: .5px; }
+  .cor .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--cor-dot); box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--cor-border); flex: none; margin-left: 4px; }
+  .santo { height: 126px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 18px; }
+  .santo .lbl { font-family: 'Cinzel', serif; font-weight: 700; font-size: 28px; letter-spacing: 3px; color: var(--red); }
+  .santo .nome { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; font-size: 30px; line-height: 1.18; overflow: hidden; }
+  .foto { width: 444px; height: 100%; padding: 10px; border-radius: 22px;
+          background: linear-gradient(135deg, #E9CF8A, #B8913A 40%, #F1DCA0 60%, #A57D2C);
+          box-shadow: 0 8px 20px rgba(120,90,30,.25); }
+  .foto .in { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; background: #F4EBD5; border: 2px solid #fff; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+
+  /* ---------- Títulos de seção ---------- */
+  .sec { display: flex; align-items: center; gap: 22px; margin: 20px 0 12px; }
+  .sec::before, .sec::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, rgba(184,145,58,0), var(--gold-soft)); }
+  .sec::after { background: linear-gradient(90deg, var(--gold-soft), rgba(184,145,58,0)); }
+  .sec span { font-family: 'Cinzel', serif; font-weight: 700; font-size: 38px; letter-spacing: 3px; color: var(--red); white-space: nowrap; }
+
+  /* ---------- Leituras ---------- */
+  .leit { overflow: hidden; }
+  .leit .row { display: flex; align-items: center; min-height: 64px; border-top: 1.5px solid var(--line); }
+  .leit .row:first-child { border-top: 0; }
+  .leit .ico { width: 90px; display: flex; justify-content: center; flex: none; }
+  .leit .tipo { width: 310px; font-weight: 700; font-size: 26px; flex: none; }
+  .leit .ref { flex: 1; font-weight: 700; font-size: 26px; line-height: 1.25; padding: 12px 20px 12px 22px; border-left: 2px solid var(--gold); }
+
+  /* ---------- IGMR ---------- */
+  .igmr { display: flex; gap: 22px; padding: 14px 26px 18px 26px; }
+  .igmr .ico { width: 64px; height: 100px; flex: none; align-self: flex-start; margin-top: 6px; }
+  .igmr .body { flex: 1; min-width: 0; }
+  .igmr h3 { font-weight: 700; font-size: 30px; }
+  .igmr .fonte { font-style: italic; font-size: 16px; color: #7A6228; margin: 2px 0 10px; }
+  .igmr .texto { font-weight: 400; text-align: justify; hyphens: auto; color: var(--navy); }
+
+  /* ---------- Escala ---------- */
+  .faixa { margin-top: 20px; height: 62px; border-radius: 14px; background: linear-gradient(90deg, #14224A, #22336A 50%, #14224A);
+           border: 2px solid var(--gold-soft); display: flex; align-items: center; justify-content: center; gap: 16px;
+           font-family: 'Merriweather', serif; font-weight: 700; font-size: 27px; letter-spacing: 1.5px; color: #fff; white-space: nowrap; }
+  .faixa .sep { color: var(--gold-soft); margin: 0 4px; }
+  .esc { margin-top: 10px; overflow: hidden; }
+  .esc .row { display: flex; align-items: center; min-height: 54px; border-top: 1.5px solid var(--line); text-align: center; font-weight: 700; font-size: 26px; }
+  .esc .head { background: #F4E9CC; border-top: 0; min-height: 46px; font-family: 'Cinzel', serif; font-weight: 700; font-size: 24px; letter-spacing: 2.5px; color: #6B5320; }
+  .esc .c1 { width: 170px; flex: none; }
+  .esc .c2 { width: 300px; flex: none; padding: 6px 8px; }
+  .esc .c3 { flex: 1; padding: 6px 12px; }
+  .esc .row:not(.head) .c1 { color: var(--red); font-size: 29px; }
+  .esc .row:not(.head) .c2, .esc .row:not(.head) .c3 { font-weight: 400; font-weight: 700; }
+
+  /* ---------- Plantão (escala extra) ---------- */
+  .faixa.plantao { height: 50px; font-size: 23px; letter-spacing: 1.5px; margin-top: 18px; }
+  #plantao .c1 { width: 250px; }
+  #plantao .c3 { text-align: center; }
+  #plantao .row:not(.head) .c1 { color: var(--navy); font-size: 25px; }
+
+  /* ---------- Rodapé ---------- */
+  footer { padding: 34px 0 16px; text-align: center; }
+  footer .lema { display: flex; align-items: center; gap: 24px; }
+  footer .lema::before, footer .lema::after { content: ""; flex: 1; height: 2px; background: var(--gold-soft); }
+  footer .lema span { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 6px; color: var(--navy); white-space: nowrap; }
+  footer svg { margin-top: 8px; }
+  #spacer { height: 0; }
+</style>
+</head>
+<body>
+<div id="page">
+  <!-- Igreja de fundo -->
+  <svg class="bg-church" viewBox="0 0 500 620" fill="#B8913A">
+    <rect x="40" y="250" width="420" height="370"/>
+    <polygon points="20,260 250,40 480,260"/>
+    <polygon points="70,250 120,110 170,250"/><rect x="117" y="60" width="6" height="50"/><rect x="104" y="72" width="32" height="6"/>
+    <polygon points="330,250 400,90 470,250"/><rect x="397" y="40" width="6" height="50"/><rect x="384" y="52" width="32" height="6"/>
+    <rect x="245" y="0" width="10" height="44"/><rect x="232" y="12" width="36" height="8"/>
+    <rect x="215" y="420" width="70" height="200" rx="35" fill="#FBF6EC"/>
+    <rect x="95" y="300" width="40" height="80" rx="20" fill="#FBF6EC"/><rect x="365" y="300" width="40" height="80" rx="20" fill="#FBF6EC"/>
+  </svg>
+
+  <header>
+    <!-- Ostensório -->
+    <svg class="ost" viewBox="0 0 100 160">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7C977"/><stop offset="1" stop-color="#A57D2C"/></linearGradient></defs>
+      <g stroke="url(#g)" stroke-width="3" stroke-linecap="round">
+        <line x1="50" y1="14" x2="50" y2="2"/><line x1="50" y1="86" x2="50" y2="98"/>
+        <line x1="14" y1="50" x2="2" y2="50"/><line x1="86" y1="50" x2="98" y2="50"/>
+        <line x1="24" y1="24" x2="15" y2="15"/><line x1="76" y1="24" x2="85" y2="15"/>
+        <line x1="24" y1="76" x2="15" y2="85"/><line x1="76" y1="76" x2="85" y2="85"/>
+        <line x1="34" y1="16" x2="30" y2="6"/><line x1="66" y1="16" x2="70" y2="6"/>
+        <line x1="16" y1="34" x2="6" y2="30"/><line x1="84" y1="34" x2="94" y2="30"/>
+        <line x1="16" y1="66" x2="6" y2="70"/><line x1="84" y1="66" x2="94" y2="70"/>
+      </g>
+      <circle cx="50" cy="50" r="27" fill="none" stroke="url(#g)" stroke-width="5"/>
+      <circle cx="50" cy="50" r="18" fill="#FFF7E0" stroke="url(#g)" stroke-width="2"/>
+      <rect x="47" y="39" width="6" height="22" fill="url(#g)"/><rect x="39" y="47" width="22" height="6" fill="url(#g)"/>
+      <rect x="45" y="78" width="10" height="44" fill="url(#g)"/><ellipse cx="50" cy="100" rx="11" ry="5" fill="url(#g)"/>
+      <path d="M38 122 h24 l6 22 h-36z" fill="url(#g)"/><ellipse cx="50" cy="148" rx="30" ry="6" fill="url(#g)"/>
+    </svg>
+    <div class="brand">
+      <h1>MESC</h1>
+      <h2>LITURGIA DO DIA</h2>
+      <p>MINISTROS EXTRAORDINÁRIOS<br>DA SAGRADA COMUNHÃO</p>
+    </div>
+    <div class="quote">
+      <q>Importa que Ele cresça e que eu diminua.</q>
+      <hr><cite>(Jo 3,30)</cite>
+    </div>
+  </header>
+
+  <section class="top">
+    <div class="left">
+      <div class="box date">
+        <svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#B8913A" stroke-width="3.5"><rect x="3" y="7" width="40" height="36" rx="6"/><line x1="3" y1="17" x2="43" y2="17"/><line x1="13" y1="2" x2="13" y2="11"/><line x1="33" y1="2" x2="33" y2="11"/><g fill="#B8913A" stroke="none"><rect x="10" y="23" width="6" height="5"/><rect x="20" y="23" width="6" height="5"/><rect x="30" y="23" width="6" height="5"/><rect x="10" y="32" width="6" height="5"/><rect x="20" y="32" width="6" height="5"/></g></svg>
+        <span class="fit" id="dateTxt"></span>
+      </div>
+      <div class="box celeb">
+        <svg width="38" height="48" viewBox="0 0 38 48" fill="#B8913A"><rect x="15" y="0" width="8" height="48"/><rect x="0" y="12" width="38" height="8"/></svg>
+        <div class="txt fit" id="celeb"></div>
+      </div>
+      <div class="box cor"><span class="dot"></span><span class="fit" id="corTxt"></span></div>
+      <div class="box santo">
+        <div class="lbl">→ SANTO DO DIA ←</div>
+        <div class="nome fit" id="santo"></div>
+      </div>
+    </div>
+    <div class="foto"><div class="in"><img id="foto" alt=""></div></div>
+  </section>
+
+  <div class="sec"><span>LITURGIA DA PALAVRA</span></div>
+  <div class="box leit" id="leituras"></div>
+
+  <div class="sec"><span>FORMAÇÃO MESC | IGMR</span></div>
+  <div class="box igmr">
+    <svg class="ico" viewBox="0 0 64 100" fill="#B8913A"><circle cx="32" cy="14" r="11" fill="none" stroke="#B8913A" stroke-width="3"/><rect x="30.5" y="8" width="3" height="12"/><rect x="26" y="12.5" width="12" height="3"/><path d="M4 30 h56 c0 18 -12 28 -28 28 s-28 -10 -28 -28z"/><rect x="28" y="57" width="8" height="22"/><path d="M14 92 c0 -8 8 -13 18 -13 s18 5 18 13z"/></svg>
+    <div class="body">
+      <h3 id="igmrTit"></h3>
+      <div class="fonte">Fonte: IGMR — tradução oficial CNBB (Brasil)</div>
+      <div class="texto" id="igmrTxt"></div>
+    </div>
+  </div>
+
+  <div class="faixa">
+    <svg width="46" height="34" viewBox="0 0 46 34" fill="#D9C089"><circle cx="23" cy="8" r="7"/><circle cx="9" cy="11" r="5.5"/><circle cx="37" cy="11" r="5.5"/><path d="M10 34 c0 -10 6 -16 13 -16 s13 6 13 16z"/><path d="M0 32 c0 -8 4 -13 9 -13 c2 0 4 1 5 2 c-3 3 -5 7 -5 11z"/><path d="M46 32 c0 -8 -4 -13 -9 -13 c-2 0 -4 1 -5 2 c3 3 5 7 5 11z"/></svg>
+    <span>ESCALA DOS MESC</span><span class="sep">|</span><span>SERVIR É AMOR EM AÇÃO</span>
+  </div>
+  <div class="box esc" id="escala"></div>
+
+  <div class="faixa plantao" id="plantaoFaixa" hidden>
+    <svg width="38" height="28" viewBox="0 0 46 34" fill="#D9C089"><circle cx="23" cy="8" r="7"/><circle cx="9" cy="11" r="5.5"/><circle cx="37" cy="11" r="5.5"/><path d="M10 34 c0 -10 6 -16 13 -16 s13 6 13 16z"/></svg>
+    <span>PLANTÃO</span><span class="sep">|</span><span>ESCALA EXTRA</span>
+  </div>
+  <div class="box esc" id="plantao" hidden></div>
+
+  <div id="spacer"></div>
+  <footer>
+    <div class="lema"><span>FACE DE CRISTO RESPLANDECEI EM NÓS</span></div>
+    <svg width="30" height="44" viewBox="0 0 30 44" fill="#B8913A"><rect x="12" y="0" width="6" height="44"/><rect x="0" y="11" width="30" height="6"/></svg>
+  </footer>
+</div>
+<pre id="report" style="display:none"></pre>
+
+<script>
+(function () {
+  const D = window.CARTAZ;
+  const MIN_H = 1780, MAX_H = 1960, FOOTER_GAP = 30;
+  const CORES = {
+    roxo:     { bg: '#F1E6F7', border: '#C9A8DC', dot: '#6B1FA0', nome: 'ROXA' },
+    verde:    { bg: '#E8F3EA', border: '#B5D8BC', dot: '#2E7D32', nome: 'VERDE' },
+    vermelho: { bg: '#FBE7E7', border: '#EDB5B5', dot: '#C62828', nome: 'VERMELHA' },
+    branco:   { bg: '#FFFFFF', border: '#E3D29B', dot: '#FFFFFF', nome: 'BRANCA' },
+    rosa:     { bg: '#FCE8F0', border: '#F0B8CF', dot: '#E67FA6', nome: 'ROSA' }
+  };
+  const ICON = {
+    livro: '<svg width="44" height="36" viewBox="0 0 44 36" fill="none" stroke="#B8913A" stroke-width="3"><path d="M22 6 C16 2 8 2 2 4 V32 C8 30 16 30 22 34 C28 30 36 30 42 32 V4 C36 2 28 2 22 6Z"/><line x1="22" y1="6" x2="22" y2="34"/></svg>',
+    harpa: '<svg width="36" height="40" viewBox="0 0 36 40" fill="none" stroke="#B8913A" stroke-width="3"><path d="M3 4 C3 22 10 30 18 30 C26 30 33 22 33 4 Z"/><line x1="11" y1="6" x2="11" y2="25"/><line x1="18" y1="6" x2="18" y2="29"/><line x1="25" y1="6" x2="25" y2="25"/><rect x="13" y="30" width="10" height="8" fill="#B8913A"/></svg>',
+    evang: '<svg width="32" height="40" viewBox="0 0 32 40" fill="#B8913A"><rect x="1.5" y="1.5" width="29" height="37" rx="3" fill="none" stroke="#B8913A" stroke-width="3"/><rect x="14" y="8" width="4" height="22"/><rect x="9" y="14" width="14" height="4"/></svg>'
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const errors = [];
+
+  // ----- preencher -----
+  const cor = CORES[D.cor];
+  if (!cor) errors.push('cor desconhecida: ' + D.cor);
+  else {
+    const r = document.documentElement.style;
+    r.setProperty('--cor-bg', cor.bg); r.setProperty('--cor-border', cor.border); r.setProperty('--cor-dot', cor.dot);
+  }
+  document.getElementById('dateTxt').innerHTML = esc(D.data) + '<span class="sep"> | </span>' + esc(D.diaSemana.toUpperCase());
+  document.getElementById('celeb').textContent = D.celebracao;
+  document.getElementById('corTxt').textContent = 'COR LITÚRGICA: ' + (cor ? cor.nome : '?');
+  document.getElementById('santo').textContent = D.santo.nome;
+  document.getElementById('foto').src = D.santo.imagem;
+
+  document.getElementById('leituras').innerHTML = D.leituras.map(l => {
+    const ic = /salmo/i.test(l.tipo) ? ICON.harpa : /evangelho/i.test(l.tipo) ? ICON.evang : ICON.livro;
+    return '<div class="row"><div class="ico">' + ic + '</div><div class="tipo">' + esc(l.tipo) + '</div><div class="ref">' + esc(l.ref) + '</div></div>';
+  }).join('');
+
+  document.getElementById('igmrTit').textContent = 'IGMR, n. ' + D.igmr.numero + ' (trecho)';
+  const igmrTxt = document.getElementById('igmrTxt');
+  igmrTxt.textContent = D.igmr.texto;
+
+  document.getElementById('escala').innerHTML =
+    '<div class="row head"><div class="c1">HORÁRIO</div><div class="c2">PRESIDENTE</div><div class="c3">MINISTROS</div></div>' +
+    D.escala.map(e => '<div class="row"><div class="c1">' + esc(e.hora) + '</div><div class="c2">' + esc(e.presidente || '—') +
+      '</div><div class="c3">' + e.ministros.map(esc).join(' | ') + '</div></div>').join('');
+
+  const temPlantao = D.plantao && D.plantao.ministros && D.plantao.ministros.length;
+  if (temPlantao) {
+    document.getElementById('plantaoFaixa').hidden = false;
+    const pl = document.getElementById('plantao');
+    pl.hidden = false;
+    pl.innerHTML =
+      '<div class="row head"><div class="c1">PERÍODO</div><div class="c3">MINISTROS DE PLANTÃO</div></div>' +
+      '<div class="row"><div class="c1">' + esc(D.plantao.rotulo) + '</div><div class="c3">' + D.plantao.ministros.map(esc).join(' | ') + '</div></div>';
+  }
+
+  // ----- ajustes -----
+  function shrinkToFit(el, startPx, minPx, box) {
+    let px = startPx;
+    el.style.fontSize = px + 'px';
+    const tgt = box || el;
+    while ((tgt.scrollHeight > tgt.clientHeight + 1 || tgt.scrollWidth > tgt.clientWidth + 1) && px > minPx) {
+      px -= 1; el.style.fontSize = px + 'px';
+    }
+    return px;
+  }
+
+  function layout() {
+    shrinkToFit(document.getElementById('dateTxt'), 34, 26, document.querySelector('.date'));
+    shrinkToFit(document.getElementById('celeb'), 32, 22);
+    shrinkToFit(document.getElementById('santo'), 30, 20);
+
+    // IGMR: maior fonte (21 → 15) que caiba; se não couber, encolhe o bloco da foto (520 → 400)
+    // e só então desce a fonte até 13.5px.
+    const page = document.getElementById('page');
+    const root = document.documentElement.style;
+    let used = 21, topH = 520, compact = false;
+    const setFs = fs => { igmrTxt.style.fontSize = fs + 'px'; igmrTxt.style.lineHeight = fs >= 18 ? '1.55' : '1.45'; used = fs; };
+    const setTop = h => { root.setProperty('--top-h', h + 'px'); topH = h; };
+    const fits = () => page.scrollHeight <= MAX_H;
+    const refit = () => { shrinkToFit(document.getElementById('celeb'), 32, 22); shrinkToFit(document.getElementById('santo'), 30, 20); };
+    setTop(520);
+    for (let fs = 21; fs >= 15; fs -= 0.5) { setFs(fs); if (fits()) break; }
+    for (let h = 500; !fits() && h >= 400; h -= 20) { setTop(h); refit(); compact = true; }
+    for (let fs = 14.5; !fits() && fs >= 13.5; fs -= 0.5) setFs(fs);
+    const natural = page.scrollHeight;
+    const H = Math.max(MIN_H, Math.min(MAX_H, natural));
+    if (natural < MIN_H) document.getElementById('spacer').style.height = (MIN_H - natural) + 'px';
+
+    // ----- verificações -----
+    if (natural > MAX_H) errors.push('conteúdo não cabe em ' + MAX_H + 'px mesmo no modo compacto, IGMR a 13.5px (altura ' + natural + 'px)');
+    document.querySelectorAll('.fit, .leit .ref, .esc .c2, .esc .c3, #plantao .c1, .igmr .body, .sec span, .faixa, footer .lema span').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        errors.push('texto cortado em: ' + (el.id || el.className) + ' → "' + el.textContent.trim().slice(0, 60) + '"');
+    });
+    // sobreposição entre blocos consecutivos (de cima para baixo)
+    const topBox = document.querySelector('.top').getBoundingClientRect();
+    ['.brand', '.quote', '.ost'].forEach(sel => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      if (r.bottom > topBox.top + 1) errors.push('cabeçalho sobreposto (' + sel + ' passa ' + Math.round(r.bottom - topBox.top) + 'px)');
+    });
+    const blocos = ['header', '.top', '#leituras', '.igmr', '.faixa', '#escala', ...(temPlantao ? ['#plantaoFaixa', '#plantao'] : []), 'footer'].map(q => [q, document.querySelector(q).getBoundingClientRect()]);
+    for (let i = 1; i < blocos.length; i++)
+      if (blocos[i][1].top < blocos[i - 1][1].bottom - 1) errors.push('sobreposição entre ' + blocos[i - 1][0] + ' e ' + blocos[i][0]);
+    if (blocos[blocos.length - 1][1].bottom > (Math.max(MIN_H, Math.min(MAX_H, natural))) + 1) errors.push('rodapé passa do fim da imagem');
+    const tbl = document.getElementById(temPlantao ? 'plantao' : 'escala').getBoundingClientRect();
+    const lema = document.querySelector('footer .lema').getBoundingClientRect();
+    if (lema.top - tbl.bottom < FOOTER_GAP) errors.push('rodapé encostando na tabela (' + Math.round(lema.top - tbl.bottom) + 'px)');
+    const img = document.getElementById('foto');
+    if (!img.complete || img.naturalWidth === 0) errors.push('imagem do santo não carregou: ' + D.santo.imagem);
+    if (!document.fonts.check('700 30px "Playfair Display"') || !document.fonts.check('700 38px "Cinzel"')) errors.push('fontes não carregaram');
+
+    document.body.style.height = H + 'px';
+    page.style.height = H + 'px';
+    document.getElementById('report').textContent = JSON.stringify({ height: H, natural, igmrFont: used, fotoAltura: topH, compact, errors });
+    document.title = 'READY';
+  }
+
+  const imgReady = new Promise(res => {
+    const img = document.getElementById('foto');
+    if (img.complete) res(); else { img.onload = res; img.onerror = res; }
+  });
+  Promise.all([document.fonts.ready, imgReady]).then(() => setTimeout(layout, 50));
+})();
+</script>
+</body>
+</html>

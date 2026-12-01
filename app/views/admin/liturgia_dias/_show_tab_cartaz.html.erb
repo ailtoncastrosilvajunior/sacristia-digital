@@ -1,0 +1,59 @@
+<% checklist = Liturgia::BriefingChecklist.new(liturgia_dia) %>
+<% pronto = liturgia_dia.validada? && checklist.completo? %>
+<% pendentes = checklist.items.reject(&:ok) %>
+<div class="rounded-xl border border-sky-200 bg-white overflow-hidden">
+  <div class="px-4 py-3 border-b border-sky-100">
+    <p class="text-sm font-semibold text-sky-950">Cartaz MESC (PNG)</p>
+    <p class="text-xs text-stone-600 mt-0.5">Gerado com os mesmos dados do Briefing, no modelo aprovado.</p>
+  </div>
+  <div class="px-4 py-3 space-y-3">
+    <% if flash[:cartaz_problemas].present? %>
+      <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+        <p class="font-semibold">Problemas encontrados (o PNG não foi entregue):</p>
+        <ul class="list-disc pl-5 mt-1 space-y-0.5">
+          <% flash[:cartaz_problemas].each do |p| %><li><%= p %></li><% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <% unless pronto %>
+      <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p class="font-semibold">Geração bloqueada: o checklist do Briefing precisa estar todo verde.</p>
+        <ul class="list-disc pl-5 mt-1">
+          <% pendentes = [Liturgia::BriefingChecklist::Item.new(label: "Liturgia validada", detail: "Valide a liturgia")] if pendentes.empty? %>
+          <% pendentes.each do |i| %><li><%= i.label %> — <%= i.detail %></li><% end %>
+        </ul>
+        <%= link_to "Ver checklist no Briefing", admin_liturgia_dia_path(liturgia_dia, aba: "briefing"), class: "inline-block mt-2 text-sm font-medium underline" %>
+      </div>
+    <% end %>
+
+    <%= button_to (liturgia_dia.cartaz_whatsapp.attached? ? "Gerar de novo" : "Gerar cartaz"), gerar_cartaz_mesc_admin_liturgia_dia_path(liturgia_dia),
+          method: :post, disabled: !pronto, form: { data: { turbo: false } },
+          class: "px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed" %>
+
+    <% if liturgia_dia.cartaz_whatsapp.attached? %>
+      <% blob = liturgia_dia.cartaz_whatsapp.blob %>
+      <p class="text-xs text-stone-500">
+        <%= blob.filename %> · gerado em <%= l(blob.created_at, format: "%d/%m às %H:%M") %>
+        <% if liturgia_dia.updated_at > blob.created_at + 5.seconds %>· <span class="text-amber-700 font-semibold">dados alterados depois; gere de novo</span><% end %>
+      </p>
+      <% quando = liturgia_dia.data == Date.current + 1 ? "de amanhã" : "do dia #{l(liturgia_dia.data, format: '%d/%m')}" %>
+      <% legenda = "Boa tarde. Segue escala do serviço #{quando}" %>
+      <%= image_tag url_for(liturgia_dia.cartaz_whatsapp), class: "w-full max-w-sm rounded-lg border border-stone-200 shadow-sm", alt: "Cartaz MESC" %>
+      <div data-controller="cartaz-compartilhar"
+           data-cartaz-compartilhar-url-value="<%= rails_storage_proxy_path(liturgia_dia.cartaz_whatsapp) %>"
+           data-cartaz-compartilhar-nome-value="<%= blob.filename %>"
+           data-cartaz-compartilhar-legenda-value="<%= legenda %>" class="space-y-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" hidden data-cartaz-compartilhar-target="compartilhar" data-action="cartaz-compartilhar#compartilhar"
+                  class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Compartilhar</button>
+          <%= link_to "Baixar PNG", rails_blob_path(liturgia_dia.cartaz_whatsapp, disposition: "attachment"), class: "px-3 py-2 rounded-lg border border-sky-300 text-sm font-medium text-sky-800 hover:bg-sky-50" %>
+          <button type="button" data-action="cartaz-compartilhar#copiarLegenda"
+                  class="px-3 py-2 rounded-lg border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50">Copiar legenda</button>
+        </div>
+        <p class="text-xs text-stone-500">Legenda: “<%= legenda %>”</p>
+        <p class="text-xs font-medium text-emerald-700" data-cartaz-compartilhar-target="aviso" aria-live="polite"></p>
+      </div>
+    <% end %>
+  </div>
+</div>

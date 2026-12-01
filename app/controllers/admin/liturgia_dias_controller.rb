@@ -2,12 +2,13 @@
 
 module Admin
   class LiturgiaDiasController < Admin::BaseController
-    before_action :set_liturgia_dia, only: [:show, :edit, :update, :validar, :reabrir, :sincronizar, :remover_imagem, :cartaz, :cartaz_v2, :gerar_cartaz]
+    before_action :set_liturgia_dia, only: [:show, :edit, :update, :validar, :reabrir, :sincronizar, :buscar_santo, :remover_imagem, :cartaz, :cartaz_v2, :gerar_cartaz, :gerar_cartaz_mesc]
 
     def index
       @mes = parse_mes(params[:mes])
-      registros = LiturgiaDia.where(data: @mes.beginning_of_month..@mes.end_of_month).index_by(&:data)
+      registros = LiturgiaDia.with_attached_imagem_santo.where(data: @mes.beginning_of_month..@mes.end_of_month).index_by(&:data)
       @dias = (@mes.beginning_of_month..@mes.end_of_month).map { |d| [d, registros[d]] }
+      @progresso = Liturgia::ProgressoBusca.carregar(@mes)
       @resumo = {
         validadas: registros.values.count(&:validada?),
         rascunhos: registros.values.count(&:rascunho?),
@@ -19,7 +20,7 @@ module Admin
     def show
       @igmr_numero = Liturgia::IgmrRotacao.numero_para(@liturgia_dia.data)
       @igmr_paragrafo = IgmrParagrafo.find_by(numero: @igmr_numero)
-      @aba = %w[liturgia santo igmr briefing].include?(params[:aba].to_s) ? params[:aba] : "liturgia"
+      @aba = %w[liturgia santo igmr briefing cartaz].include?(params[:aba].to_s) ? params[:aba] : "liturgia"
     end
 
     def cartaz
@@ -67,6 +68,22 @@ module Admin
       redirect_to admin_liturgia_dia_path(@liturgia_dia), alert: e.message
     end
 
+    # Cartaz MESC (template aprovado): só gera com o checklist todo verde e sem problemas de layout.
+    def gerar_cartaz_mesc
+      checklist = Liturgia::BriefingChecklist.new(@liturgia_dia)
+      unless @liturgia_dia.validada? && checklist.completo?
+        return redirect_to admin_liturgia_dia_path(@liturgia_dia, aba: "cartaz"), alert: "Complete o checklist antes de gerar o cartaz."
+      end
+
+      resultado = Liturgia::CartazMescRenderer.attach!(@liturgia_dia)
+      if resultado.ok?
+        redirect_to admin_liturgia_dia_path(@liturgia_dia, aba: "cartaz"), notice: "Cartaz gerado."
+      else
+        flash[:cartaz_problemas] = resultado.problemas.first(10)
+        redirect_to admin_liturgia_dia_path(@liturgia_dia, aba: "cartaz"), alert: "O cartaz não foi gerado: há problemas no layout."
+      end
+    end
+
     def edit
     end
 
@@ -82,27 +99,13 @@ module Admin
       end
     end
 
-    # Sem :data -> agenda a busca do mês inteiro em segundo plano; com :data -> busca o dia na hora.
+    # Sem :data -> agenda em segundo plano a busca dos dias do mês ainda não buscados;
+    # com :data -> busca o dia na hora.
     def buscar
       if params[:data].present?
-        data = Date.parse(params[:data])
-        resposta = Liturgia::SincronizarService.call(data)
-        if resposta.ok?
-          redirect_to admin_liturgia_dia_path(resposta.liturgia_dia), notice: mensagem_busca(resposta)
-        else
-          redirect_to admin_liturgia_dias_path(mes: data.strftime("%Y-%m")), alert: "Não foi possível buscar #{I18n.l(data)}: #{resposta.mensagem}"
-        end
+        buscar_dia(Date.parse(params[:data]))
       else
-        mes = parse_mes(params[:mes])
-        inicio = [mes.beginning_of_month, Date.current].max
-        dias = (mes.end_of_month - inicio).to_i + 1
-        if dias <= 0
-          redirect_to admin_liturgia_dias_path(mes: mes.strftime("%Y-%m")), alert: "Esse mês já passou."
-        else
-          LiturgiaSincronizarJob.perform_later(inicio, dias)
-          redirect_to admin_liturgia_dias_path(mes: mes.strftime("%Y-%m")),
-                      notice: "Busca de #{dias} dia(s) iniciada em segundo plano. Atualize a página em instantes."
-        end
+        buscar_mes(parse_mes(params[:mes]))
       end
     rescue Date::Error
       redirect_to admin_liturgia_dias_path, alert: "Data inválida."
@@ -119,6 +122,15 @@ module Admin
         redirect_to admin_liturgia_dia_path(@liturgia_dia), notice: notice
       else
         redirect_to admin_liturgia_dia_path(@liturgia_dia), alert: "Falha ao buscar: #{resposta.mensagem}"
+      end
+    end
+
+    def buscar_santo
+      resposta = Liturgia::SincronizarService.buscar_santo(@liturgia_dia)
+      if resposta.ok?
+        redirect_to admin_liturgia_dia_path(@liturgia_dia, aba: "santo"), notice: "Santo do dia buscado na Canção Nova."
+      else
+        redirect_to admin_liturgia_dia_path(@liturgia_dia, aba: "santo"), alert: "Não foi possível buscar o santo: #{resposta.mensagem}"
       end
     end
 
@@ -147,6 +159,33 @@ module Admin
 
     def set_liturgia_dia
       @liturgia_dia = LiturgiaDia.with_attached_imagem_santo.with_attached_cartaz_whatsapp.find(params[:id])
+    end
+
+    def buscar_dia(data)
+      resposta = Liturgia::SincronizarService.call(data)
+      if resposta.ok?
+        redirect_to admin_liturgia_dia_path(resposta.liturgia_dia), notice: mensagem_busca(resposta)
+      else
+        redirect_to admin_liturgia_dias_path(mes: data.strftime("%Y-%m")), alert: "Não foi possível buscar #{I18n.l(data)}: #{resposta.mensagem}"
+      end
+    end
+
+    def buscar_mes(mes)
+      destino = admin_liturgia_dias_path(mes: mes.strftime("%Y-%m"))
+      inicio = [mes.beginning_of_month, Date.current].max
+      return redirect_to(destino, alert: "Esse mês já passou.") if inicio > mes.end_of_month
+
+      if Liturgia::ProgressoBusca.carregar(mes)&.em_andamento?
+        return redirect_to(destino, alert: "Já existe uma busca em andamento para este mês.")
+      end
+
+      periodo = inicio..mes.end_of_month
+      faltando = periodo.to_a - LiturgiaDia.where(data: periodo).pluck(:data)
+      return redirect_to(destino, notice: "Não há dias a buscar: todos já foram buscados.") if faltando.empty?
+
+      Liturgia::ProgressoBusca.iniciar(mes, faltando)
+      LiturgiaSincronizarJob.perform_later(faltando.map(&:iso8601))
+      redirect_to destino
     end
 
     def parse_mes(raw)

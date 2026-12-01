@@ -20,6 +20,9 @@
     </div>
     <div class="flex flex-wrap gap-2">
       <%= link_to "Editar santo e liturgia", edit_admin_liturgia_dia_path(liturgia_dia), class: "px-3 py-2 rounded-lg border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50" %>
+      <%= button_to (liturgia_dia.santo_nome.present? ? "Buscar santo de novo" : "Buscar santo"), buscar_santo_admin_liturgia_dia_path(liturgia_dia), method: :post,
+            form: { data: { turbo_confirm: (liturgia_dia.santo_nome.present? ? "Substituir nome, resumo e foto pelos da Canção Nova?" : nil) } },
+            class: "px-3 py-2 rounded-lg border border-emerald-300 text-sm font-medium text-emerald-800 hover:bg-emerald-50" %>
       <% if liturgia_dia.imagem_santo.attached? %>
         <%= link_to "Baixar foto", rails_blob_path(liturgia_dia.imagem_santo, disposition: "attachment"), class: "px-3 py-2 rounded-lg border border-sky-300 text-sm font-medium text-sky-800 hover:bg-sky-50" %>
       <% end %>

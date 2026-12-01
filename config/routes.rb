@@ -52,9 +52,11 @@ Rails.application.routes.draw do
         get :cartaz
         get :cartaz_v2
         post :gerar_cartaz
+        post :gerar_cartaz_mesc
         post :validar
         post :reabrir
         post :sincronizar
+        post :buscar_santo
         delete :remover_imagem
       end
     end
