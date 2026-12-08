@@ -1,0 +1,116 @@
+<%# Topo do extrato: título, navegação de período, ações e resumo em forma de conta.
+    locals: conta, mes, ano, de, ate, filtro_datas, saldo_anterior, saldo_atual, totais, extrato_path %>
+<% inicio = Date.new(ano, mes, 1) %>
+<% anterior = inicio.prev_month %>
+<% proximo = inicio.next_month %>
+<% entradas = totais[:entradas].to_d %>
+<% saidas = totais[:saidas].to_d %>
+<% variacao = saldo_anterior.to_d.nonzero? ? ((saldo_atual.to_d - saldo_anterior.to_d) / saldo_anterior.to_d.abs * 100).round(1) : nil %>
+<% nav_btn = "inline-flex h-9 w-9 items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors" %>
+<% acao = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors" %>
+
+<section class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Caixa · <%= conta.nome %></p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Extrato financeiro</h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-sm">
+        <%= link_to admin_extrato_financeiro_path(mes: anterior.month, ano: anterior.year), class: "#{nav_btn} rounded-l-lg", title: "Mês anterior", aria: { label: "Mês anterior" } do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        <% end %>
+        <details class="relative border-x border-slate-200">
+          <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex h-9 items-center gap-2 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 select-none">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <%= I18n.l(inicio, format: :month_year).capitalize %>
+            <% if filtro_datas %>
+              <span class="rounded-md bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 tabular-nums"><%= de.day %>–<%= ate.day %></span>
+            <% end %>
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="absolute right-0 z-30 mt-2">
+            <%= render "admin/shared/financeiro/periodo_filter", form_url: admin_extrato_financeiro_path, mes: mes, ano: ano, variant: :light, id_prefix: "extrato", datas: true, de: de, ate: ate, limpar: filtro_datas %>
+          </div>
+        </details>
+        <%= link_to admin_extrato_financeiro_path(mes: proximo.month, ano: proximo.year), class: "#{nav_btn} rounded-r-lg", title: "Próximo mês", aria: { label: "Próximo mês" } do %>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <% end %>
+      </div>
+
+      <%= link_to new_admin_lancamentos_caixa_path(natureza: "entrada", mes: mes, ano: ano, return_to: extrato_path), class: "#{acao} border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300 shadow-sm" do %>
+        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M12 5v14m7-7H5"/></svg></span>
+        Entrada
+      <% end %>
+      <%= link_to new_admin_lancamentos_caixa_path(natureza: "saida", mes: mes, ano: ano, return_to: extrato_path), class: "#{acao} border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 hover:border-rose-300 shadow-sm" do %>
+        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-white"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M19 12H5"/></svg></span>
+        Saída
+      <% end %>
+      <%= link_to admin_financeiro_resumo_path(mes: mes, ano: ano, aba: "plano_contas"), class: "#{acao} w-9 justify-center !px-0 border border-slate-200 bg-white text-slate-600 hover:bg-slate-50", title: "Resumo gerencial", aria: { label: "Resumo gerencial" } do %>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <% end %>
+    </div>
+  </div>
+
+  <% celula = "relative px-5 py-4" %>
+  <% icone = "inline-flex h-7 w-7 items-center justify-center rounded-full" %>
+  <% rotulo = "text-[11px] font-semibold uppercase tracking-wider text-slate-500" %>
+  <% sub = "mt-0.5 text-[11px] text-slate-400 tabular-nums" %>
+  <% operador = "hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-10 h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-400 shadow-sm" %>
+  <% qtd = ->(n) { n == 1 ? "1 lançamento" : "#{n} lançamentos" } %>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-slate-200 bg-white shadow-sm divide-y md:divide-y-0 md:divide-x divide-slate-100">
+    <div class="<%= celula %>">
+      <div class="flex items-center gap-2">
+        <span class="<%= icone %> bg-slate-100 text-slate-500">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span class="<%= rotulo %>">Saldo anterior</span>
+      </div>
+      <p class="mt-2 text-xl font-semibold tabular-nums text-slate-800"><%= formatar_moeda(saldo_anterior) %></p>
+      <p class="<%= sub %>">em <%= l(de - 1, format: "%d/%m") %></p>
+    </div>
+
+    <div class="<%= celula %>">
+      <span class="<%= operador %>" aria-hidden="true">+</span>
+      <div class="flex items-center gap-2">
+        <span class="<%= icone %> bg-emerald-50 text-emerald-600">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 17L17 7M17 7H9m8 0v8"/></svg>
+        </span>
+        <span class="<%= rotulo %>">Entradas</span>
+      </div>
+      <p class="mt-2 text-xl font-semibold tabular-nums text-emerald-700"><%= formatar_moeda(entradas) %></p>
+      <p class="<%= sub %>"><%= qtd.(totais[:qtd_entradas].to_i) %></p>
+    </div>
+
+    <div class="<%= celula %>">
+      <span class="<%= operador %>" aria-hidden="true">−</span>
+      <div class="flex items-center gap-2">
+        <span class="<%= icone %> bg-red-50 text-red-600">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 7L7 17M7 17h8M7 17V9"/></svg>
+        </span>
+        <span class="<%= rotulo %>">Saídas</span>
+      </div>
+      <p class="mt-2 text-xl font-semibold tabular-nums text-red-700"><%= formatar_moeda(saidas) %></p>
+      <p class="<%= sub %>"><%= qtd.(totais[:qtd_saidas].to_i) %></p>
+    </div>
+
+    <div class="<%= celula %> bg-slate-50/60 rounded-br-2xl md:rounded-r-2xl">
+      <span class="<%= operador %>" aria-hidden="true">=</span>
+      <div class="flex items-center gap-2">
+        <span class="<%= icone %> bg-sky-50 text-sky-600">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        </span>
+        <span class="<%= rotulo %>">Saldo final</span>
+      </div>
+      <p class="mt-2 text-xl font-bold tabular-nums <%= moeda_resumo_classe(saldo_atual) %>"><%= formatar_moeda(saldo_atual) %></p>
+      <p class="<%= sub %>">
+        em <%= l(ate, format: "%d/%m") %>
+        <% if variacao %>
+          · <span class="font-medium <%= variacao.negative? ? "text-red-600" : "text-emerald-600" %>"><%= variacao.negative? ? "▼" : "▲" %> <%= number_with_precision(variacao.abs, precision: 1, separator: ",") %>%</span>
+        <% end %>
+      </p>
+    </div>
+  </div>
+</section>

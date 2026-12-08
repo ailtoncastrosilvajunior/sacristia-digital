@@ -297,27 +297,40 @@ module FinanceiroHelper
     end
   end
 
-  # Linha secundária do extrato: conta (código + descrição) dos itens + observações.
-  def extrato_detalhe_conferencia(lancamento, titulo: nil)
-    titulo = titulo.presence || lancamento.fornecedor.presence || lancamento.contado_por.presence || ""
-    fragmentos = []
-
-    contas = lancamento.itens_lancamento.filter_map do |item|
+  # Contas (código, descrição) dos itens do lançamento, sem repetir o que já está no título.
+  def extrato_contas(lancamento, titulo: nil)
+    titulo = titulo.to_s
+    lancamento.itens_lancamento.filter_map do |item|
       pc = item.plano_conta
       next unless pc
 
       desc = item.descricao.presence || pc.nome
-      linha = "#{pc.codigo} — #{desc}"
-      linha unless titulo.include?(linha) || (desc.present? && titulo.include?(desc) && titulo.include?(pc.codigo))
+      next if titulo.include?("#{pc.codigo} — #{desc}") || (desc.present? && titulo.include?(desc) && titulo.include?(pc.codigo))
+
+      [pc.codigo, desc]
     end.uniq
-    fragmentos << contas.join(" · ") if contas.any?
+  end
 
-    if lancamento.observacoes.present?
-      obs = lancamento.observacoes.strip
-      fragmentos << "Obs: #{obs}" unless titulo.include?(obs)
+  def extrato_observacao(lancamento, titulo: nil)
+    obs = lancamento.observacoes.to_s.strip
+    obs.presence unless titulo.to_s.include?(obs)
+  end
+
+  def extrato_chips_contas(lancamento, titulo: nil, max: 2)
+    contas = extrato_contas(lancamento, titulo: titulo)
+    return if contas.empty?
+
+    chip_cls = "inline-flex items-center gap-1 max-w-[11rem] rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] leading-none text-slate-600"
+    chips = contas.first(max).map do |codigo, desc|
+      tag.span(class: chip_cls, title: "#{codigo} — #{desc}") do
+        safe_join([tag.span(codigo, class: "font-semibold tabular-nums shrink-0"), tag.span(desc, class: "truncate")])
+      end
     end
-
-    fragmentos.join(" — ")
+    if contas.size > max
+      todas = contas.map { |c, d| "#{c} — #{d}" }.join("\n")
+      chips << tag.span("+#{contas.size - max}", class: "#{chip_cls} font-semibold", title: todas)
+    end
+    tag.div(safe_join(chips), class: "flex flex-wrap justify-end gap-1 shrink-0 max-w-[60%]")
   end
 
   def badge_natureza_lancamento(natureza)
@@ -328,31 +341,20 @@ module FinanceiroHelper
     end
   end
 
-  # Indicadores discretos de documentação no extrato (apenas saídas).
+  # Indicadores compactos de documentação no extrato (apenas saídas), para a linha de meta.
   def extrato_documentacao_saida(lancamento)
     return unless lancamento.saida?
 
-    tag.div(
-      class: "mt-1 inline-flex flex-wrap items-center gap-1 rounded-md border border-slate-200/70 bg-slate-50/60 px-2 py-0.5",
-      role: "group",
-      aria: { label: "Documentação da saída" }
-    ) do
-      safe_join([
-        extrato_sim_nao_documento("Nota fiscal", lancamento.tem_documento_fiscal?),
-        tag.span("|", class: "text-[9px] text-slate-300/90 select-none px-0.5", aria: { hidden: true }),
-        extrato_sim_nao_documento("Recibo", lancamento.tem_recibo?)
-      ])
-    end
+    safe_join([
+      extrato_sim_nao_documento("NF", lancamento.tem_documento_fiscal?),
+      extrato_sim_nao_documento("Recibo", lancamento.tem_recibo?)
+    ])
   end
 
   def extrato_sim_nao_documento(label, sim)
-    valor = sim ? "Sim" : "Não"
-    valor_cls = sim ? "text-emerald-700" : "text-red-600"
-    tag.span(class: "inline-flex items-center gap-1 text-[10px] leading-tight") do
-      safe_join([
-        tag.span(label, class: "text-slate-500 font-medium"),
-        tag.span(valor, class: "#{valor_cls} font-semibold tabular-nums")
-      ])
+    cls = sim ? "text-emerald-700" : "text-red-600"
+    tag.span(class: "inline-flex items-center gap-0.5 font-medium #{cls}", title: "#{label}: #{sim ? 'Sim' : 'Não'}") do
+      safe_join([tag.span(sim ? "✓" : "✕", class: "font-bold", aria: { hidden: true }), label])
     end
   end
 end
