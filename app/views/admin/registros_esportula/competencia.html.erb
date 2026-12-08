@@ -18,26 +18,32 @@
                 class: "w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500",
                 onchange: "this.form.requestSubmit()" %>
         <% end %>
-        <%= link_to admin_destinatarios_esportula_index_path,
-            class: "inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-800 text-sm font-semibold hover:bg-stone-50 transition-colors whitespace-nowrap" do %>
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          Instituições
-        <% end %>
-        <%= link_to new_admin_registros_esportula_path(competencia_ano: @competencia.ano, competencia_mes: @competencia.mes),
-            class: "inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-800 text-sm font-semibold hover:bg-stone-50 transition-colors" do %>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          Lançamento avulso
-        <% end %>
-        <%= link_to admin_registros_esportula_index_path,
-            class: "inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 text-white text-sm font-semibold hover:bg-stone-700 transition-colors" do %>
-          Todos os registros
-        <% end %>
-        <%= link_to conferencia_caixa_admin_registros_esportula_index_path(competencia_mensal_id: @competencia.id),
-              class: "inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-900 text-sm font-semibold hover:bg-sky-100 transition-colors",
-              data: { turbo_frame: "esportula_conferencia_caixa" } do %>
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          Conferir caixa
-        <% end %>
+        <details class="relative shrink-0" data-controller="dropdown" data-action="click->dropdown#closeOnItem">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 text-white text-sm font-semibold hover:bg-stone-700 transition-colors select-none [&::-webkit-details-marker]:hidden">
+            Ações
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="absolute right-0 top-full mt-2 w-60 rounded-xl border border-stone-200 bg-white py-1.5 shadow-lg z-50">
+            <%= link_to recibos_admin_registros_esportula_index_path(competencia_mensal_id: @competencia.id),
+                  class: "flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50", data: { turbo_frame: "esportula_conferencia_caixa" } do %>
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg> Imprimir recibos
+            <% end %>
+            <%= link_to conferencia_caixa_admin_registros_esportula_index_path(competencia_mensal_id: @competencia.id),
+                  class: "flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50", data: { turbo_frame: "esportula_conferencia_caixa" } do %>
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> Conferir caixa
+            <% end %>
+            <%= link_to new_admin_registros_esportula_path(competencia_ano: @competencia.ano, competencia_mes: @competencia.mes), class: "flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50" do %>
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Lançamento avulso
+            <% end %>
+            <div class="my-1.5 border-t border-stone-100"></div>
+            <%= link_to admin_destinatarios_esportula_index_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50" do %>
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg> Instituições
+            <% end %>
+            <%= link_to admin_registros_esportula_index_path, class: "flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50" do %>
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg> Todos os registros
+            <% end %>
+          </div>
+        </details>
       <% end %>
     </div>
   </div>

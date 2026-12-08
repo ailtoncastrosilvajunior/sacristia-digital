@@ -24,6 +24,9 @@ function hideAppPageLoading() {
   el.setAttribute("aria-hidden", "true")
 }
 
+// Para controllers Stimulus que fazem fetch próprio (ex.: PDF de recibos) usarem o mesmo "Carregando…".
+window.appPageLoading = { show: showAppPageLoading, hide: hideAppPageLoading }
+
 document.addEventListener("turbo:before-visit", showAppPageLoading)
 document.addEventListener("turbo:load", hideAppPageLoading)
 document.addEventListener("turbo:fetch-request-error", hideAppPageLoading)

@@ -26,6 +26,33 @@ module Admin
       render layout: false
     end
 
+    # Modal de seleção dos recibos (espórtulas pagas: individuais e lotes).
+    def recibos
+      @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      @recibos = Esportulas::RecibosService.disponiveis(@competencia)
+      render layout: false
+    end
+
+    def recibos_pdf
+      competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      recibos = Esportulas::RecibosService.selecionados(
+        competencia,
+        registro_ids: params[:registro_ids],
+        lote_ids: params[:lote_ids]
+      )
+      if recibos.empty?
+        return redirect_to competencia_admin_registros_esportula_index_path(competencia_mensal_id: competencia.id),
+          alert: "Selecione ao menos um recibo."
+      end
+
+      pdf = Esportulas::RecibosPdf.call(recibos, visao: params[:visao_lote])
+      send_data pdf, filename: "recibos-esportulas-#{competencia.ano}-#{format('%02d', competencia.mes)}.pdf",
+        type: "application/pdf", disposition: "inline"
+    rescue Esportulas::RecibosPdf::Erro => e
+      redirect_to competencia_admin_registros_esportula_index_path(competencia_mensal_id: params[:competencia_mensal_id]),
+        alert: e.message
+    end
+
     def pagar_lote_acumulado
       @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
       tipo = params[:destinatario_tipo]
