@@ -73,6 +73,8 @@ Rails.application.routes.draw do
       collection do
         get :competencia
         get :conferencia_caixa
+        get :recibos
+        get :recibos_pdf
         patch :toggle_evento_pago
         post :pagar_lote_acumulado
         post :estornar_lote_acumulado

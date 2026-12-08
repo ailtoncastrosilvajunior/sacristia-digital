@@ -1,0 +1,125 @@
+<%= turbo_frame_tag "esportula_conferencia_caixa" do %>
+  <% individuais = @recibos.reject(&:lote?) %>
+  <% lotes = @recibos.select(&:lote?) %>
+  <%= form_with url: recibos_pdf_admin_registros_esportula_index_path, method: :get, local: true,
+        data: { turbo: false, controller: "recibos-selecao", action: "submit->recibos-selecao#gerar" },
+        class: "flex max-h-[min(90vh,720px)] w-full max-w-[min(96vw,48rem)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl" do %>
+    <%= hidden_field_tag :competencia_mensal_id, @competencia.id %>
+
+    <div class="flex shrink-0 items-start justify-between gap-3 border-b border-stone-100 bg-gradient-to-b from-white to-stone-50 px-4 py-3 sm:px-5">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-sky-700">Imprimir</p>
+        <h2 class="text-lg font-semibold text-stone-900 truncate">Recibos de espórtulas · <%= @competencia.label %></h2>
+      </div>
+      <button type="button"
+              class="shrink-0 rounded-lg border border-stone-200 bg-white p-2 text-stone-500 hover:bg-stone-50 hover:text-stone-800"
+              data-action="click->modal#close"
+              aria-label="Fechar">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <% if @recibos.any? %>
+      <div class="shrink-0 flex flex-wrap items-end gap-2 border-b border-stone-100 px-4 py-2.5 text-xs">
+        <label class="flex flex-col gap-0.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Pago de</span>
+          <input type="date" class="rounded-lg border border-stone-300 px-2 py-1 text-xs"
+                 value="<%= @competencia.periodo.beginning_of_month.iso8601 %>" data-padrao="<%= @competencia.periodo.beginning_of_month.iso8601 %>"
+                 data-recibos-selecao-target="dataInicio" data-action="change->recibos-selecao#filtrar">
+        </label>
+        <label class="flex flex-col gap-0.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">até</span>
+          <input type="date" class="rounded-lg border border-stone-300 px-2 py-1 text-xs"
+                 value="<%= @competencia.periodo.end_of_month.iso8601 %>" data-padrao="<%= @competencia.periodo.end_of_month.iso8601 %>"
+                 data-recibos-selecao-target="dataFim" data-action="change->recibos-selecao#filtrar">
+        </label>
+        <label class="flex flex-col gap-0.5 min-w-[12rem] flex-1">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Recebedor</span>
+          <select class="rounded-lg border border-stone-300 px-2 py-1 text-xs"
+                  data-recibos-selecao-target="recebedor" data-action="change->recibos-selecao#filtrar">
+            <option value="">Todos</option>
+            <% @recibos.map(&:recebedor).uniq.sort.each do |nome| %>
+              <option value="<%= nome %>"><%= nome %></option>
+            <% end %>
+          </select>
+        </label>
+        <button type="button" class="px-2 py-1 font-semibold text-sky-700 hover:text-sky-900" data-action="recibos-selecao#limpar">Limpar</button>
+        <% if lotes.any? %>
+          <fieldset class="basis-full flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+            <legend class="sr-only">Relação das missas nos recibos de lote</legend>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Lotes</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <%= radio_button_tag :visao_lote, "analitica", true, class: "h-3.5 w-3.5 border-stone-300 text-sky-600 focus:ring-sky-500/25" %>
+              <span><strong>Analítico</strong> <span class="text-stone-500">— todas as missas, em 2 colunas</span></span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <%= radio_button_tag :visao_lote, "sintetica", false, class: "h-3.5 w-3.5 border-stone-300 text-sky-600 focus:ring-sky-500/25" %>
+              <span><strong>Sintético</strong> <span class="text-stone-500">— só a quantidade (missas, confissões)</span></span>
+            </label>
+          </fieldset>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex-1 min-h-0 overflow-auto overscroll-contain px-4 py-3 space-y-4 text-sm">
+      <% if @recibos.empty? %>
+        <p class="py-10 text-center text-stone-500">Nenhuma espórtula paga nesta competência.</p>
+      <% end %>
+      <p hidden class="py-10 text-center text-stone-500" data-recibos-selecao-target="vazio">Nenhum recibo com esses filtros.</p>
+
+      <% [["Lotes (um recibo por destinatário)", lotes, :lote_ids], ["Individuais", individuais, :registro_ids]].each do |titulo, lista, campo| %>
+        <% next if lista.empty? %>
+        <div data-recibos-selecao-target="grupo">
+          <div class="flex items-center justify-between mb-1.5">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-stone-600"><%= titulo %> · <span data-contagem><%= lista.size %></span></p>
+          </div>
+          <ul class="divide-y divide-stone-100 rounded-xl border border-stone-200">
+            <% lista.each do |r| %>
+              <% item = r.itens.first %>
+              <li data-recibos-selecao-target="linha"
+                  data-data="<%= r.data_pagamento&.iso8601 %>"
+                  data-recebedor="<%= r.recebedor %>">
+                <label class="flex items-center gap-3 px-3 py-2 hover:bg-stone-50 cursor-pointer">
+                  <%= check_box_tag "#{campo}[]", r.chave.delete_prefix(r.lote? ? "L" : "R"), true,
+                        id: "recibo_#{r.chave}",
+                        class: "h-4 w-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500/25",
+                        data: { recibos_selecao_target: "item", action: "change->recibos-selecao#atualizar" } %>
+                  <span class="flex-1 min-w-0">
+                    <span class="font-semibold text-stone-800"><%= r.recebedor %></span>
+                    <span class="block text-[11px] text-stone-500 truncate">
+                      <% if r.lote? %>
+                        <%= r.itens.size %> celebrações · pago em <%= r.data_pagamento ? l(r.data_pagamento) : "—" %>
+                      <% else %>
+                        <%= l(item.data, format: "%d/%m %a") %><% if item.horario %> <%= l(item.horario, format: :time) %><% end %> · <%= item.servico %><% if r.data_pagamento && r.data_pagamento != item.data %> · pago em <%= l(r.data_pagamento) %><% end %>
+                      <% end %>
+                    </span>
+                  </span>
+                  <span class="tabular-nums font-bold text-stone-900 whitespace-nowrap"><%= number_to_currency(r.valor) %></span>
+                </label>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex shrink-0 items-center justify-between gap-3 border-t border-stone-100 bg-stone-50 px-4 py-3">
+      <div class="flex items-center gap-3 text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-stone-700">
+          <input type="checkbox" checked
+                 class="h-4 w-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500/25"
+                 data-recibos-selecao-target="todos"
+                 data-action="change->recibos-selecao#alternarTodos">
+          Selecionar todos
+        </label>
+        <span class="text-stone-500" data-recibos-selecao-target="contador"></span>
+      </div>
+      <button type="submit"
+              class="px-4 py-2 rounded-xl bg-sky-700 text-white text-sm font-semibold hover:bg-sky-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              data-recibos-selecao-target="botao"
+              <%= "disabled" if @recibos.empty? %>>
+        Gerar PDF
+      </button>
+    </div>
+  <% end %>
+<% end %>

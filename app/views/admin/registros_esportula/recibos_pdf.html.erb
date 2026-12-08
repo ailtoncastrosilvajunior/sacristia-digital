@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Recibos de espórtulas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=block" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 0; }
+    :root {
+      --preto: #111111;
+      --escuro: #2b2b2b;
+      --cinza: #6b6b6b;
+      --cinza-claro: #a3a3a3;
+      --linha: #d9d9d9;
+      --fundo: #f3f3f3;
+      --fundo-suave: #fafafa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; color: var(--preto); font-size: 10pt; }
+
+    /* Folha A4 dividida em 3 faixas fixas de 99mm (posição absoluta = corte sempre no mesmo lugar).
+       Altura da folha 296.5mm evita página em branco por arredondamento. */
+    .folha { position: relative; width: 210mm; height: 296.5mm; overflow: hidden; break-after: page; page-break-after: always; }
+    .folha:last-child { break-after: auto; page-break-after: auto; }
+    .bloco { position: absolute; left: 0; right: 0; padding: 6mm 10mm; display: flex; }
+
+    /* Linha de corte entre faixas + marcas de corte nas margens */
+    .corte { position: absolute; left: 0; right: 0; height: 0; }
+    .corte .tracejado { position: absolute; left: 7mm; right: 7mm; top: 0; border-top: .6pt dashed var(--cinza-claro); }
+    .corte .rotulo-corte {
+      position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+      background: #fff; padding: 0 3mm; line-height: 1;
+      font-size: 6.5pt; font-weight: 700; letter-spacing: .14em; color: var(--cinza); white-space: nowrap;
+    }
+    .corte .marca { position: absolute; top: 0; width: 5mm; border-top: .8pt solid var(--preto); }
+    .corte .marca.esq { left: 0; }
+    .corte .marca.dir { right: 0; }
+
+    .recibo {
+      position: relative; flex: 1; min-width: 0;
+      border: 1.1pt solid var(--preto);
+      border-radius: 2.5mm;
+      padding: 5mm 8mm 4.5mm;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .recibo::before { /* fio interno */
+      content: ""; position: absolute; inset: 1.2mm;
+      border: .5pt solid var(--cinza-claro); border-radius: 1.8mm; pointer-events: none;
+    }
+    .marca-dagua {
+      position: absolute; right: 22mm; top: 24mm; width: 34mm; height: 34mm;
+      opacity: .05; pointer-events: none;
+    }
+
+    /* Cabeçalho */
+    .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+    .titulo { font-family: "Cormorant Garamond", Georgia, serif; font-size: 21pt; font-weight: 700; line-height: 1; }
+    .sub { font-size: 8pt; color: var(--cinza); margin-top: .8mm; }
+
+    .valor { text-align: right; }
+    .valor-box {
+      display: inline-flex; align-items: baseline; gap: 2.5mm;
+      border: 1.1pt solid var(--preto); border-radius: 1.5mm;
+      padding: 1.4mm 3.5mm;
+      box-shadow: inset 0 0 0 .8mm #fff, inset 0 0 0 1.1mm var(--linha);
+    }
+    .valor-box .rot { font-size: 6.5pt; font-weight: 700; letter-spacing: .14em; color: var(--cinza); }
+    .valor-box .num { font-size: 14pt; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ref { margin-top: 1.2mm; font-size: 7.5pt; color: var(--cinza); }
+    .ref strong { color: var(--preto); }
+    .ref .tag { display: inline-block; border: .6pt solid var(--escuro); color: var(--preto); border-radius: 1mm; padding: 0 1.4mm; margin-right: 1.5mm; font-size: 6.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+    /* Divisor com losango */
+    .divisor { display: flex; align-items: center; gap: 2mm; margin: 2.8mm 0 2.4mm; color: var(--cinza); }
+    .divisor::before, .divisor::after { content: ""; flex: 1; height: .6pt; background: var(--cinza-claro); }
+    .divisor span { font-size: 6pt; line-height: 1; }
+
+    /* Campos: rótulo + conteúdo sobre linha */
+    .campos { display: flex; flex-direction: column; gap: 1.8mm; }
+    .campo { display: flex; align-items: baseline; gap: 3mm; }
+    .campo .rotulo {
+      flex: 0 0 33mm; font-size: 7pt; font-weight: 700; color: var(--cinza);
+      text-transform: uppercase; letter-spacing: .1em;
+    }
+    .campo .rotulo::before { content: "• "; color: var(--cinza-claro); }
+    .campo .valor-campo { flex: 1; border-bottom: .6pt solid var(--linha); padding: 0 1mm .9mm; line-height: 1.3; }
+    .campo .destaque { font-weight: 700; }
+    .campo .extenso { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 12pt; color: var(--escuro); }
+
+    /* Relação do lote (visão analítica): 2 colunas */
+    .relacao { display: flex; gap: 5mm; align-items: flex-start; margin-top: 3mm; }
+    .relacao table { flex: 1; min-width: 0; width: 50%; border-collapse: collapse; font-size: 7.6pt; line-height: 1.2; table-layout: auto; }
+    thead th {
+      text-align: left; font-size: 6.3pt; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--escuro); background: var(--fundo); padding: 1mm 1.4mm; font-weight: 700; white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 1mm 0 0 1mm; }
+    thead th:last-child { border-radius: 0 1mm 1mm 0; }
+    tbody td { padding: .45mm 1.4mm; border-bottom: .5pt solid var(--linha); }
+    tbody tr:nth-child(even) td { background: var(--fundo-suave); }
+    td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.dia { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.corta { max-width: 28mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .total-lote { display: flex; justify-content: space-between; margin-top: 1.6mm; padding: 1.2mm 1.4mm 0; border-top: 1pt solid var(--preto); font-size: 8.5pt; font-weight: 700; }
+
+    /* Rodapé: data + assinatura + CPF */
+    .rodape { margin-top: auto; padding-top: 6mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+    .local-data .rot { font-size: 6.8pt; font-weight: 700; color: var(--cinza); text-transform: uppercase; letter-spacing: .1em; }
+    .local-data strong { display: block; font-size: 10pt; font-weight: 700; margin-top: .6mm; }
+    .assinatura { flex: 0 0 90mm; }
+    .assinatura .espaco { position: relative; height: 7mm; border-bottom: .8pt solid var(--preto); }
+    .assinatura .espaco::before { content: "×"; position: absolute; left: .5mm; bottom: .6mm; font-size: 9pt; color: var(--cinza); line-height: 1; }
+    .assinatura .papel { text-align: center; font-size: 6.8pt; font-weight: 700; color: var(--cinza); text-transform: uppercase; letter-spacing: .12em; margin-top: 1mm; }
+    .assinatura .cpf { display: flex; align-items: baseline; gap: 2.5mm; margin-top: 3mm; }
+    .assinatura .cpf .rot { font-size: 6.8pt; font-weight: 700; color: var(--cinza); letter-spacing: .12em; }
+    .assinatura .cpf .mascara { flex: 1; font-size: 10pt; letter-spacing: 1.6mm; color: var(--cinza-claro); white-space: nowrap; }
+  </style>
+</head>
+<body>
+<% faixa_mm = 99 %>
+<% @folhas.each do |blocos| %>
+  <%
+    ocupadas = blocos.flat_map { |b| (b.faixa_inicial...(b.faixa_inicial + b.faixas)).to_a }
+    internas = blocos.flat_map { |b| ((b.faixa_inicial + 1)...(b.faixa_inicial + b.faixas)).to_a }
+    cortes = (1...@faixas_por_folha).select { |k| ocupadas.include?(k - 1) && !internas.include?(k) }
+  %>
+  <div class="folha">
+  <% cortes.each do |k| %>
+    <div class="corte" style="top: <%= k * faixa_mm %>mm">
+      <span class="marca esq"></span><span class="tracejado"></span><span class="rotulo-corte">✂  RECORTE AQUI</span><span class="marca dir"></span>
+    </div>
+  <% end %>
+  <% blocos.each do |bloco| %>
+  <% r = bloco.recibo %>
+  <div class="bloco" style="top: <%= bloco.faixa_inicial * faixa_mm %>mm; height: <%= bloco.faixas * faixa_mm %>mm">
+    <section class="recibo">
+      <svg class="marca-dagua" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M12 5v14M8 9.5h8"/></svg>
+
+      <div class="cab">
+        <div>
+          <div class="titulo">Recibo</div>
+          <div class="sub">Competência <%= r.competencia.label %></div>
+        </div>
+        <div class="valor">
+          <div class="valor-box"><span class="rot">VALOR</span><span class="num"><%= number_to_currency(r.valor) %></span></div>
+          <div class="ref"><% if r.lote? %><span class="tag">Lote</span><% end %>Nº <strong><%= r.chave %></strong></div>
+        </div>
+      </div>
+
+      <div class="divisor"><span>◆</span></div>
+
+      <div class="campos">
+        <div class="campo">
+          <div class="rotulo">Recebi de</div>
+          <div class="valor-campo destaque"><%= @pagador %></div>
+        </div>
+        <div class="campo">
+          <div class="rotulo">A importância de</div>
+          <div class="valor-campo">
+            <span class="destaque"><%= number_to_currency(r.valor) %></span>
+            <span class="extenso">(<%= valor_por_extenso(r.valor) %>)</span>
+          </div>
+        </div>
+        <div class="campo">
+          <div class="rotulo">Referente a</div>
+          <div class="valor-campo">
+            <% if r.lote? %>
+              Espórtulas de <strong><%= r.itens.size %> <%= r.itens.size == 1 ? "celebração" : "celebrações" %></strong>
+              (<%= quantidades_por_tipo_texto(r.quantidades_por_tipo) %>) — competência <%= r.competencia.label %><%= @visao == "analitica" ? ", conforme relação abaixo" : "" %>.
+            <% else %>
+              <% i = r.itens.first %>
+              Espórtula de <strong><%= i.servico %></strong>, celebrada <%= l(i.data, format: "%A, %d/%m/%Y").sub(/\A./, &:upcase) %><% if i.horario %>, às <%= l(i.horario, format: :time) %><% end %>.
+            <% end %>
+          </div>
+        </div>
+        <% if r.forma_pagamento.present? %>
+          <div class="campo">
+            <div class="rotulo">Forma de pagamento</div>
+            <div class="valor-campo"><%= r.forma_pagamento %></div>
+          </div>
+        <% end %>
+      </div>
+
+      <% if r.lote? && @visao == "analitica" %>
+        <% mostra_celebrante = r.itens.map(&:celebrante).uniq != [r.recebedor] %>
+        <div class="relacao">
+          <% r.itens.each_slice((r.itens.size / 2.0).ceil).each do |coluna| %>
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Hora</th><th>Celebração</th><% if mostra_celebrante %><th>Celebrante</th><% end %><th class="num">Valor</th></tr>
+              </thead>
+              <tbody>
+                <% coluna.each do |i| %>
+                  <tr>
+                    <td class="dia"><%= l(i.data, format: "%d/%m %a") %></td>
+                    <td class="dia"><%= i.horario ? l(i.horario, format: :time) : "—" %></td>
+                    <td class="corta"><%= i.servico %></td>
+                    <% if mostra_celebrante %><td class="corta"><%= i.celebrante || "—" %></td><% end %>
+                    <td class="num"><%= number_to_currency(i.valor) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% end %>
+        </div>
+        <div class="total-lote">
+          <span>Total · <%= r.itens.size %> celebrações</span>
+          <span><%= number_to_currency(r.valor) %></span>
+        </div>
+      <% end %>
+
+      <div class="rodape">
+        <div class="local-data">
+          <div class="rot">Data do pagamento</div>
+          <strong><%= r.data_pagamento ? l(r.data_pagamento, format: :long) : "____ de ______________ de ______" %></strong>
+        </div>
+        <div class="assinatura">
+          <div class="espaco"></div>
+          <div class="papel">Assinatura do recebedor</div>
+          <div class="cpf"><span class="rot">CPF</span><span class="mascara">___.___.___-__</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <% end %>
+  </div>
+<% end %>
+</body>
+</html>
