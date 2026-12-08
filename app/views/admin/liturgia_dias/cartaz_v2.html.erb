@@ -14,7 +14,7 @@
       <%= link_to "Cadastrar IGMR #{@cartaz.igmr_numero}", new_admin_igmr_paragrafo_path(numero: @cartaz.igmr_numero), class: "cartaz-toolbar-link", style: "color:#92400e;font-weight:700" %>
     <% end %>
     <% if v2_ativo %>
-      <%= button_to "Gerar PNG v2", gerar_cartaz_admin_liturgia_dia_path(ld), method: :post, class: "cartaz-toolbar-btn", data: { turbo: false }, disabled: !igmr %>
+      <%= button_to "Gerar PNG v2", gerar_cartaz_admin_liturgia_dia_path(ld), method: :post, class: "cartaz-toolbar-btn", form: { data: { turbo: false, carregando: true } }, disabled: !igmr %>
     <% else %>
       <span class="cartaz-toolbar-hint" style="color:#92400e;font-weight:700">
         Para gerar PNG v2, defina <code>LITURGIA_CARTAZ_RENDERER=v2</code> no .env e reinicie o servidor.
