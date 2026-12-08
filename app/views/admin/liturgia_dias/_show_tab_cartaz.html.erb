@@ -28,7 +28,7 @@
     <% end %>
 
     <%= button_to (liturgia_dia.cartaz_whatsapp.attached? ? "Gerar de novo" : "Gerar cartaz"), gerar_cartaz_mesc_admin_liturgia_dia_path(liturgia_dia),
-          method: :post, disabled: !pronto, form: { data: { turbo: false } },
+          method: :post, disabled: !pronto, form: { data: { turbo: false, carregando: true } },
           class: "px-4 py-2 rounded-lg bg-sky-700 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed" %>
 
     <% if liturgia_dia.cartaz_whatsapp.attached? %>

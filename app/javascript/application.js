@@ -30,6 +30,13 @@ document.addEventListener("turbo:fetch-request-error", hideAppPageLoading)
 document.addEventListener("turbo:submit-start", showAppPageLoading)
 document.addEventListener("turbo:submit-end", hideAppPageLoading)
 
+// Formulários sem Turbo (ex.: geração de cartaz, que demora) também mostram o "Carregando…".
+// Opt-in: data-carregando no <form>. O overlay some ao carregar a próxima página (redirect) ou ao voltar (pageshow).
+document.addEventListener("submit", (event) => {
+  const form = event.target
+  if (form instanceof HTMLFormElement && form.hasAttribute("data-carregando") && !event.defaultPrevented) showAppPageLoading()
+})
+
 // Garante que nenhum overlay (carregando, modal, drawer) fique "preso" na tela
 // depois de salvar/redirecionar ou ao voltar por cache/histórico.
 function resetOverlays() {

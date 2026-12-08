@@ -9,7 +9,7 @@
     <% unless igmr %>
       <%= link_to "Cadastrar IGMR #{@cartaz.igmr_numero}", new_admin_igmr_paragrafo_path(numero: @cartaz.igmr_numero), class: "cartaz-toolbar-link", style: "color:#92400e;font-weight:700" %>
     <% end %>
-    <%= button_to "Gerar e salvar PNG", gerar_cartaz_admin_liturgia_dia_path(ld), method: :post, class: "cartaz-toolbar-btn", data: { turbo: false }, disabled: !igmr %>
+    <%= button_to "Gerar e salvar PNG", gerar_cartaz_admin_liturgia_dia_path(ld), method: :post, class: "cartaz-toolbar-btn", form: { data: { turbo: false, carregando: true } }, disabled: !igmr %>
     <% if ld.cartaz_whatsapp.attached? %>
       <%= link_to "Baixar salvo", rails_blob_path(ld.cartaz_whatsapp, disposition: "attachment"), class: "cartaz-toolbar-btn cartaz-toolbar-btn--ghost", style: "text-decoration:none;display:inline-block" %>
     <% end %>
