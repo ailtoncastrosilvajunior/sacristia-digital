@@ -3,17 +3,15 @@
 <% grupos.each_with_index do |grupo, group_idx| %>
   <% if group_idx.positive? %>
     <tr aria-hidden="true" class="pointer-events-none">
-      <td colspan="4" class="h-0 p-0 border-0">
-        <div class="h-px bg-slate-200/90"></div>
-      </td>
+      <td colspan="4" class="h-2 p-0 border-0 bg-slate-100/70"></td>
     </tr>
   <% end %>
 
   <% rowspan = grupo.linhas.size + 1 %>
   <% grupo.linhas.each_with_index do |linha, idx| %>
     <% lc = linha.lancamento %>
-    <% detalhe = extrato_detalhe_conferencia(lc, titulo: linha.descricao) %>
-    <tr class="hover:bg-slate-50/80 group/row">
+    <% obs = extrato_observacao(lc, titulo: linha.descricao) %>
+    <tr class="hover:bg-slate-50/80 group/row<%= " border-t border-slate-300" if idx.zero? && group_idx.positive? %>">
       <% if idx.zero? %>
         <td rowspan="<%= rowspan %>" class="align-top border-r border-slate-100 bg-slate-50/50 px-1.5 py-1.5 text-center w-[6.5rem] sm:w-[7.5rem]">
           <div class="flex flex-col items-center gap-0.5 rounded-lg py-1 ring-1 ring-slate-200/70 bg-white">
@@ -33,24 +31,45 @@
           </div>
         </td>
       <% end %>
-      <td class="px-3 py-1.5 align-middle min-w-0">
-        <div class="min-w-0 leading-tight">
-          <p class="text-[13px] font-medium text-slate-800 truncate" title="<%= linha.descricao %>"><%= linha.descricao %></p>
-          <% evento = lc.natureza == "entrada" ? lc.evento_escala : nil %>
+      <td class="relative pl-4 pr-3 py-2 align-middle min-w-0">
+        <span class="absolute left-1.5 top-2 bottom-2 w-0.5 rounded-full <%= lc.entrada? ? "bg-emerald-500" : "bg-red-500" %>" aria-hidden="true"></span>
+        <div class="min-w-0 leading-tight space-y-1">
+          <div class="flex items-start justify-between gap-2 min-w-0">
+            <p class="text-[13px] font-medium text-slate-800 truncate" title="<%= linha.descricao %>"><%= linha.descricao %></p>
+            <%= extrato_chips_contas(lc, titulo: linha.descricao) %>
+          </div>
+          <% meta = [] %>
+          <% evento = lc.entrada? ? lc.evento_escala : nil %>
           <% if evento %>
             <% horario = evento.horario.respond_to?(:strftime) ? evento.horario.strftime("%H:%M") : evento.horario.to_s.first(5) %>
-            <% info_evento = [horario.presence && "Missa às #{horario}", evento.sacerdote && "Sacerdote: #{evento.sacerdote.nome}"].compact.join(" · ") %>
-            <% if info_evento.present? %>
-              <p class="text-[10px] text-sky-700 mt-0.5 truncate" title="<%= info_evento %>"><%= info_evento %></p>
+            <% if horario.present? %>
+              <% meta << capture do %>
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 7v5l3 2"/></svg>
+                  Missa <%= horario %>
+                </span>
+              <% end %>
+            <% end %>
+            <% if evento.sacerdote %>
+              <% meta << capture do %>
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 3v18M7 8h10"/></svg>
+                  <%= evento.sacerdote.nome %>
+                </span>
+              <% end %>
             <% end %>
           <% end %>
-          <% if detalhe.present? %>
-            <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-2 whitespace-pre-wrap break-words" title="<%= detalhe %>"><%= detalhe %></p>
+          <% docs = extrato_documentacao_saida(lc) %>
+          <% meta << docs if docs.present? %>
+          <% if meta.any? %>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-slate-500"><%= safe_join(meta) %></div>
           <% end %>
-          <%= extrato_documentacao_saida(lc) %>
+          <% if obs %>
+            <p class="text-[10px] italic text-slate-500 line-clamp-1 break-words" title="<%= obs %>">“<%= obs %>”</p>
+          <% end %>
         </div>
       </td>
-      <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap align-middle text-[13px] font-medium <%= linha.valor_com_sinal.positive? ? "text-emerald-700" : "text-red-700" %>">
+      <td class="px-2 py-1.5 text-right tabular-nums whitespace-nowrap align-middle text-[13px] font-medium <%= lc.entrada? ? "text-emerald-700" : "text-red-700" %>">
         <div class="inline-flex items-center justify-end gap-0.5 max-w-full">
           <span class="opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity flex items-center shrink-0">
             <% drawer_opts = return_to.present? ? { return_to: return_to } : {} %>

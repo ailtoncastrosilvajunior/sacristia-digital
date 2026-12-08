@@ -52,10 +52,12 @@ class ExtratoContaCorrenteService
   end
 
   def totais_periodo
-    confirmados = lancamentos
+    entradas, saidas = lancamentos.partition(&:entrada?)
     {
-      entradas: confirmados.select(&:entrada?).sum(&:valor_total),
-      saidas: confirmados.select(&:saida?).sum(&:valor_total)
+      entradas: entradas.sum(&:valor_total),
+      saidas: saidas.select(&:saida?).sum(&:valor_total),
+      qtd_entradas: entradas.size,
+      qtd_saidas: saidas.count(&:saida?)
     }
   end
 

@@ -9,7 +9,6 @@
   <% valor = "mt-1 text-sm font-semibold text-stone-900" %>
 
   <header class="relative shrink-0 overflow-hidden border-b border-stone-200">
-    <div class="absolute inset-0 opacity-[0.1]" style="background: linear-gradient(135deg, <%= cor %> 0%, transparent 55%);" aria-hidden="true"></div>
     <div class="absolute top-0 left-0 right-0 h-1" style="background-color: <%= cor %>;" aria-hidden="true"></div>
     <div class="relative flex gap-3 px-4 py-4 sm:px-5">
       <div class="flex flex-col items-center justify-center shrink-0 w-[4.25rem] rounded-2xl border border-stone-200/90 bg-white/90 shadow-sm py-2.5 tabular-nums">
@@ -72,28 +71,23 @@
 
     <div>
       <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Itens do plano de contas</h2>
-      <div class="rounded-xl border border-stone-200 overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-stone-50 text-[10px] font-bold uppercase tracking-wider text-stone-500">
-            <tr>
-              <th class="px-3 py-2 text-left">Conta</th>
-              <th class="px-3 py-2 text-left">Descrição</th>
-              <th class="px-3 py-2 text-right">Desconto</th>
-              <th class="px-3 py-2 text-right">Valor</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-stone-100">
-            <% lc.itens_lancamento.each do |item| %>
-              <tr>
-                <td class="px-3 py-2 text-stone-800"><%= item.plano_conta.label_completo %></td>
-                <td class="px-3 py-2 text-stone-600"><%= item.descricao.presence || "—" %></td>
-                <td class="px-3 py-2 text-right tabular-nums text-stone-500"><%= item.valor_desconto.to_d.positive? ? formatar_moeda(item.valor_desconto) : "—" %></td>
-                <td class="px-3 py-2 text-right tabular-nums font-medium"><%= formatar_moeda(item.valor) %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
+      <ul class="rounded-xl border border-stone-200 divide-y divide-stone-100 text-[13px]">
+        <% lc.itens_lancamento.each do |item| %>
+          <li class="flex items-baseline justify-between gap-3 px-3 py-1.5">
+            <div class="min-w-0">
+              <p class="text-stone-800 leading-snug">
+                <span class="font-semibold tabular-nums text-stone-500"><%= item.plano_conta.codigo %></span>
+                <%= item.plano_conta.nome %>
+              </p>
+              <% sub = [item.descricao.presence, (item.valor_desconto.to_d.positive? ? "Desconto #{formatar_moeda(item.valor_desconto)}" : nil)].compact %>
+              <% if sub.any? %>
+                <p class="text-[11px] text-stone-500 leading-snug"><%= sub.join(" · ") %></p>
+              <% end %>
+            </div>
+            <span class="shrink-0 whitespace-nowrap tabular-nums font-medium text-stone-900"><%= formatar_moeda(item.valor) %></span>
+          </li>
+        <% end %>
+      </ul>
     </div>
   </div>
 
@@ -103,22 +97,23 @@
         Lançamento de <strong>lote acumulado</strong>. Estornar aqui só marca o caixa; para desfazer o pagamento na escala, use <strong>Estornar lote</strong> em Espórtulas.
       </p>
     <% end %>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex gap-2">
       <%= link_to "Abrir página completa",
             admin_lancamentos_caixa_path(lc, **(volta ? { return_to: volta } : {})),
-            class: "inline-flex flex-1 min-w-[8rem] items-center justify-center px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 text-sm font-semibold transition-colors",
+            class: "inline-flex w-full h-9 items-center justify-center px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex-1 border border-stone-300 bg-white text-stone-700 hover:bg-stone-50",
             data: { turbo_frame: "_top" } %>
       <% if lc.status == "confirmado" %>
         <% edit_opts = volta ? { return_to: volta } : {} %>
         <%= link_to "Editar",
               edit_admin_lancamentos_caixa_path(lc, **edit_opts),
-              class: "inline-flex flex-1 min-w-[6rem] items-center justify-center px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition-colors",
+              class: "inline-flex w-full h-9 items-center justify-center px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex-1 bg-sky-600 hover:bg-sky-700 text-white",
               data: { turbo_frame: "_top" } %>
         <% estorno_confirm = lote_esportula.present? ? "Estornar este lançamento no caixa? O lote de espórtulas continuará marcado como pago até você estornar o lote." : "Estornar este lançamento? Ele deixa de entrar no extrato e nos totais." %>
         <%= button_to "Estornar",
               estornar_admin_lancamentos_caixa_path(lc, **(volta ? { return_to: volta } : {})),
               method: :post,
-              class: "inline-flex flex-1 min-w-[6rem] items-center justify-center px-3 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 text-sm font-semibold transition-colors",
+              class: "inline-flex w-full h-9 items-center justify-center px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
+              form: { class: "flex-1" },
               data: { turbo_confirm: estorno_confirm, turbo_frame: "_top" } %>
       <% end %>
     </div>
