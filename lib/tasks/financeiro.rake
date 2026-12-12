@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 namespace :financeiro do
+  task instituicao: :environment do
+    Current.instituicao = Instituicao.find_by!(slug: ENV.fetch("INSTITUICAO_SLUG"))
+  end
+
   desc "Importa planilha financeira (.xlsx). Uso: bin/rails financeiro:import[path] FORCE=1"
-  task :import, [:path] => :environment do |_t, args|
+  task :import, [:path] => :instituicao do |_t, args|
     path = args[:path].presence || ENV["PLANILHA"].presence
     if path.blank?
       default = Rails.root.join("public/planilhas-migracao/MESC-Financeiro.xlsx")
@@ -22,14 +26,14 @@ namespace :financeiro do
   end
 
   desc "Cria plano de contas padrão e conta corrente"
-  task seed: :environment do
+  task seed: :instituicao do
     Financeiro::PlanoContaSeedService.call
     ContaCorrente.padrao
     puts "Plano de contas: #{PlanoConta.count} contas"
   end
 
   desc "Zera lançamentos, importações e auditorias; reinicia IDs (PostgreSQL). PLANO=1 também recria plano de contas"
-  task reset: :environment do
+  task reset: :instituicao do
     reset_plano = ENV["PLANO"].to_s == "1"
     $stdout.sync = true
     puts "[financeiro:reset] Limpando dados financeiros#{reset_plano ? ' (+ plano de contas)' : ''}…"
@@ -40,7 +44,7 @@ namespace :financeiro do
   end
 
   desc "Reset completo + importação da planilha. FORCE=1 implícito. Uso: bin/rails financeiro:reimport[path]"
-  task :reimport, [:path] => :environment do |_t, args|
+  task :reimport, [:path] => :instituicao do |_t, args|
     ENV["FORCE"] = "1"
     Rake::Task["financeiro:reset"].invoke
     Rake::Task["financeiro:import"].reenable

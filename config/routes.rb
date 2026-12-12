@@ -16,6 +16,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#index"
+    resource :configuracao_instituicao, path: "configuracao-instituicao", controller: "configuracao_instituicao", only: %i[show update]
     resources :users do
       member { patch :resetar_senha }
     end

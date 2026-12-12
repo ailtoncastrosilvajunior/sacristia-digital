@@ -20,7 +20,8 @@ module Esportulas
     PAGADOR_PADRAO = "Associação Face de Cristo"
 
     def self.pagador
-      ENV["RECIBO_ESPORTULA_PAGADOR"].presence || PAGADOR_PADRAO
+      Current.instituicao&.nome_exibicao_recibos.presence ||
+        ENV["RECIBO_ESPORTULA_PAGADOR"].presence || PAGADOR_PADRAO
     end
 
     # Registros pagos individualmente (não pertencem a lote) da competência.

@@ -2,12 +2,6 @@
 
 module Financeiro
   class ResetDadosService
-    TABELAS_TRUNCATE = %w[
-      itens_lancamento
-      lancamentos_caixa
-      importacoes_financeiras
-      auditorias_financeiras
-    ].freeze
 
     def self.call(plano_contas: false)
       new(plano_contas: plano_contas).call
@@ -20,12 +14,11 @@ module Financeiro
     def call
       counts_before = snapshot_counts
 
+      # Sem instituição definida o DELETE atingiria o financeiro de todas.
+      raise "Defina a instituição (INSTITUICAO_SLUG) antes do reset." unless Current.instituicao
+
       ActiveRecord::Base.transaction do
-        if postgres?
-          truncate_postgres!
-        else
-          delete_all_fallback!
-        end
+        apagar_dados!
 
         reset_configuracao!
         reseed_plano_e_conta! if @reset_plano
@@ -36,41 +29,16 @@ module Financeiro
 
     private
 
-    def postgres?
-      ActiveRecord::Base.connection.adapter_name.match?(/postgres/i)
-    end
-
-    def truncate_postgres!
-      tabelas = TABELAS_TRUNCATE.dup
-      tabelas << "plano_contas" if @reset_plano
-      lista = tabelas.map { |t| ActiveRecord::Base.connection.quote_table_name(t) }.join(", ")
-      ActiveRecord::Base.connection.execute("TRUNCATE TABLE #{lista} RESTART IDENTITY CASCADE")
-    end
-
-    def delete_all_fallback!
-      AuditoriaFinanceira.delete_all
-      ItemLancamento.delete_all
-      LancamentoCaixa.delete_all
+    def apagar_dados!
+      lancamentos = LancamentoCaixa.all
+      AuditoriaFinanceira.where(registro_type: "LancamentoCaixa", registro_id: lancamentos.select(:id)).delete_all
+      ItemLancamento.where(lancamento_caixa_id: lancamentos.select(:id)).delete_all
+      lancamentos.delete_all
       ImportacaoFinanceira.delete_all
-      PlanoConta.delete_all if @reset_plano
-      reset_sequences_sqlite_fallback!
-    end
+      return unless @reset_plano
 
-    def reset_sequences_sqlite_fallback!
-      TABELAS_TRUNCATE.each { |t| reset_pk_sequence!(t) }
-      reset_pk_sequence!("plano_contas") if @reset_plano
-    end
-
-    def reset_pk_sequence!(table_name)
-      conn = ActiveRecord::Base.connection
-      return unless conn.adapter_name.match?(/postgres/i)
-
-      quoted = conn.quote_table_name(table_name)
-      conn.execute(<<~SQL.squish)
-        SELECT setval(pg_get_serial_sequence('#{table_name}', 'id'),
-          COALESCE((SELECT MAX(id) FROM #{quoted}), 1),
-          (SELECT MAX(id) FROM #{quoted}) IS NOT NULL)
-      SQL
+      PlanoConta.update_all(conta_pai_id: nil)
+      PlanoConta.delete_all
     end
 
     def reset_configuracao!
@@ -85,7 +53,7 @@ module Financeiro
     def snapshot_counts
       {
         lancamentos: LancamentoCaixa.count,
-        itens: ItemLancamento.count,
+        itens: ItemLancamento.where(lancamento_caixa_id: LancamentoCaixa.select(:id)).count,
         importacoes: ImportacaoFinanceira.count,
         auditorias: AuditoriaFinanceira.count,
         plano_contas: PlanoConta.count

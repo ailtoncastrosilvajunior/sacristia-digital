@@ -2,10 +2,11 @@
 
 module Admin
   class RegistrosEsportulaController < Admin::BaseController
+    require_instituicao_modulo! :esportulas
     before_action :set_registro, only: [:show, :edit, :update, :destroy]
 
     def index
-      scope = RegistroEsportula.joins(:sacerdote).includes(:sacerdote)
+      scope = scoped(RegistroEsportula).joins(:sacerdote).includes(:sacerdote)
       scope = busca_em(scope, %w[sacerdotes.nome])
       scope = scope.where(status: params[:status]) if RegistroEsportula::STATUS.include?(params[:status])
       scope = scope.where(sacerdote_id: params[:sacerdote_id]) if params[:sacerdote_id].present?
@@ -13,7 +14,7 @@ module Admin
     end
 
     def competencia
-      @competencias = CompetenciaMensal.ordenados.limit(48)
+      @competencias = scoped(CompetenciaMensal).ordenados.limit(48)
       @competencia = resolve_competencia_para_esportulas
       return if @competencia.blank?
 
@@ -21,20 +22,20 @@ module Admin
     end
 
     def conferencia_caixa
-      @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      @competencia = competencia_instituicao!(params[:competencia_mensal_id])
       @conferencia = Esportulas::ConferenciaMesService.call(@competencia)
       render layout: false
     end
 
     # Modal de seleção dos recibos (espórtulas pagas: individuais e lotes).
     def recibos
-      @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      @competencia = competencia_instituicao!(params[:competencia_mensal_id])
       @recibos = Esportulas::RecibosService.disponiveis(@competencia)
       render layout: false
     end
 
     def recibos_pdf
-      competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      competencia = competencia_instituicao!(params[:competencia_mensal_id])
       recibos = Esportulas::RecibosService.selecionados(
         competencia,
         registro_ids: params[:registro_ids],
@@ -54,12 +55,12 @@ module Admin
     end
 
     def pagar_lote_acumulado
-      @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      @competencia = competencia_instituicao!(params[:competencia_mensal_id])
       tipo = params[:destinatario_tipo]
       data = params[:data_pagamento].presence&.then { |d| Date.parse(d) } || Date.current
 
       lote = if tipo == "instituicao"
-               inst = DestinatarioEsportula.find(params[:destinatario_esportula_id])
+               inst = find_scoped!(DestinatarioEsportula, params[:destinatario_esportula_id])
                LotePagamentoEsportulaService.registrar_pagamento!(
                  competencia: @competencia,
                  destinatario_tipo: "instituicao",
@@ -68,7 +69,7 @@ module Admin
                  forma_pagamento: params[:forma_pagamento]
                )
              else
-               sacerdote = Sacerdote.find(params[:destinatario_sacerdote_id])
+               sacerdote = find_scoped!(Sacerdote, params[:destinatario_sacerdote_id])
                LotePagamentoEsportulaService.registrar_pagamento!(
                  competencia: @competencia,
                  destinatario_tipo: "sacerdote",
@@ -87,7 +88,7 @@ module Admin
     end
 
     def estornar_lote_acumulado
-      @competencia = CompetenciaMensal.find(params[:competencia_mensal_id])
+      @competencia = competencia_instituicao!(params[:competencia_mensal_id])
       lote = @competencia.lote_pagamento_esportulas.pagos.find(params[:lote_pagamento_esportula_id])
       nome = lote.nome_destinatario
       LotePagamentoEsportulaService.estornar_lote!(lote)
@@ -101,7 +102,7 @@ module Admin
     end
 
     def toggle_evento_pago
-      evento = EventoEscala.find(params[:evento_escala_id])
+      evento = evento_instituicao!(params[:evento_escala_id])
       pago = params[:pago].to_s == "1"
 
       if evento.esportula_acumulado?
@@ -170,7 +171,7 @@ module Admin
     private
 
     def set_registro
-      @registro = RegistroEsportula.find(params[:id])
+      @registro = scoped(RegistroEsportula).find(params[:id])
     end
 
     def registro_params
@@ -221,12 +222,7 @@ module Admin
     end
 
     def resolve_competencia_para_esportulas
-      if params[:competencia_mensal_id].present?
-        return CompetenciaMensal.find_by(id: params[:competencia_mensal_id])
-      end
-
-      CompetenciaMensal.find_by(ano: Date.current.year, mes: Date.current.month) ||
-        CompetenciaMensal.ordenados.first
+      competencia_instituicao_resolvida
     end
 
   end
