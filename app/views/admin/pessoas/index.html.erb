@@ -1,39 +1,71 @@
-<div class="space-y-6">
-  <div class="flex items-center justify-between">
+<% content_for :title, "Pessoas" %>
+<% cartoes = [
+     ["Pessoas", @resumo[:total], {}, "text-slate-900"],
+     ["Ativas", @resumo[:ativas], { status: "ativo" }, "text-emerald-700"],
+     ["Coordenadores", @resumo[:coordenadores], { papel: "coordenador" }, "text-amber-700"],
+     ["Sem telefone", @resumo[:sem_telefone], { telefone: "sem" }, "text-rose-700"]
+   ] %>
+<% filtro_atual = request.query_parameters.slice("status", "papel", "telefone").symbolize_keys %>
+
+<div class="space-y-4 sm:space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold text-stone-800">Pessoas</h1>
-      <p class="text-stone-500 mt-1">Cadastro único de quem participa da comunidade</p>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Pessoas</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Cadastro único de quem participa da comunidade</p>
     </div>
-    <%= link_to "Nova pessoa", new_admin_pessoa_path, class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+    <%= link_to "+ Nova pessoa", new_admin_pessoa_path, class: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors" %>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+    <% cartoes.each do |rotulo, valor, filtro, cor| %>
+      <% ativo = filtro_atual == filtro %>
+      <%= link_to admin_pessoas_path(filtro), aria: { current: (ativo ? "true" : nil) },
+            class: "rounded-2xl border bg-white px-4 py-3 shadow-sm transition-colors #{ativo ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}" do %>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500"><%= rotulo %></span>
+        <span class="block text-2xl font-semibold tabular-nums <%= cor %>"><%= valor %></span>
+      <% end %>
+    <% end %>
   </div>
 
   <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome, email ou telefone..." } do %>
+    <%= filtro_select :grupo_id, "Grupo", @grupos.map { |g| [g.nome, g.id] } %>
     <%= filtro_select :status, "Status", [["Ativo", "ativo"], ["Inativo", "inativo"]] %>
+    <%= filtro_select :papel, "Papel", [["Coordenador", "coordenador"]] %>
+    <%= filtro_select :telefone, "Telefone", [["Sem telefone", "sem"]] %>
   <% end %>
 
-  <%= render layout: "admin/shared/list_frame", locals: { collection: @pessoas } do %>
-    <table class="min-w-full divide-y divide-stone-200">
-      <thead class="bg-stone-50 sticky top-0 z-10">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Nome</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Telefone</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Grupos</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Status</th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-stone-200">
-        <% @pessoas.each do |pessoa| %>
-          <tr class="hover:bg-stone-50">
-            <td class="px-6 py-4"><%= link_to pessoa.nome, admin_pessoa_path(pessoa), class: "text-slate-600 hover:text-slate-800 font-medium" %></td>
-            <td class="px-6 py-4 text-sm text-stone-600 whitespace-nowrap"><%= pessoa.telefone %></td>
-            <td class="px-6 py-4 text-sm text-stone-600"><%= pessoa.participacoes.reject(&:fim).map { |p| p.grupo.nome }.sort.join(", ") %></td>
-            <td class="px-6 py-4 text-sm text-stone-600"><%= pessoa.ativo? ? "Ativo" : "Inativo" %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-    <% if @pessoas.empty? %>
-      <div class="px-6 py-12 text-center text-stone-500">Nenhuma pessoa encontrada.</div>
+  <%= turbo_frame_tag "lista", target: "_top" do %>
+    <div class="rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 ring-1 ring-slate-100 overflow-hidden">
+      <% if @pessoas.empty? %>
+        <p class="px-6 py-14 text-center text-sm text-slate-500">Nenhuma pessoa encontrada.</p>
+      <% else %>
+        <div class="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_6rem] gap-4 border-b border-slate-100 bg-slate-50/80 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <span>Nome</span><span>Telefone</span><span>Grupos</span><span>Status</span>
+        </div>
+        <ul class="divide-y divide-slate-100">
+          <% @pessoas.each do |pessoa| %>
+            <li class="px-4 sm:px-5 py-3 hover:bg-sky-50/40 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_6rem] md:items-center md:gap-4">
+              <%= link_to admin_pessoa_path(pessoa), class: "flex items-center gap-3 min-w-0 group" do %>
+                <%= avatar_pessoa(pessoa) %>
+                <span class="min-w-0">
+                  <span class="block truncate font-medium text-slate-900 group-hover:text-sky-800"><%= pessoa.nome %></span>
+                  <span class="block truncate text-xs text-slate-500"><%= pessoa.email.presence || pessoa.nome_completo %></span>
+                </span>
+              <% end %>
+              <div class="mt-2 md:mt-0 pl-13 md:pl-0 text-sm"><%= render "telefone", pessoa: pessoa %></div>
+              <div class="mt-2 md:mt-0 pl-13 md:pl-0 flex flex-wrap gap-1.5"><%= render "grupos", pessoa: pessoa %></div>
+              <div class="mt-2 md:mt-0 pl-13 md:pl-0 inline-flex items-center gap-1.5 text-xs font-medium <%= pessoa.ativo? ? 'text-emerald-700' : 'text-slate-400' %>">
+                <span class="w-2 h-2 rounded-full <%= pessoa.ativo? ? 'bg-emerald-500' : 'bg-slate-300' %>"></span>
+                <%= pessoa.ativo? ? "Ativo" : "Inativo" %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+
+    <% if @pessoas.total_pages > 1 %>
+      <div class="flex justify-center mt-6"><%= paginate @pessoas %></div>
     <% end %>
   <% end %>
 </div>

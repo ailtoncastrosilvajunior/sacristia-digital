@@ -1,41 +1,95 @@
-<div class="space-y-6">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <%= link_to "← Pessoas", admin_pessoas_path, class: "text-sm text-stone-500 hover:text-stone-700 mb-2 block" %>
-      <h1 class="text-2xl font-semibold text-stone-800"><%= @pessoa.nome %></h1>
-      <p class="text-stone-500 mt-1"><%= @pessoa.nome_completo %></p>
-    </div>
-    <div class="flex gap-2">
-      <% if @pessoa.ministro %>
-        <%= link_to "Ver ministro", admin_ministro_path(@pessoa.ministro), class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors" %>
+<% content_for :title, @pessoa.nome %>
+<% ativas, encerradas = @participacoes.partition { |p| p.fim.nil? } %>
+<% editar_path = @pessoa.ministro ? edit_admin_ministro_path(@pessoa.ministro) : edit_admin_pessoa_path(@pessoa) %>
+<% cartao = "rounded-2xl border border-slate-200/90 bg-white shadow-sm" %>
+<% botao = "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer" %>
+
+<div class="space-y-4 sm:space-y-5 max-w-5xl">
+  <%= link_to "← Pessoas", admin_pessoas_path, class: "inline-block text-sm font-medium text-slate-500 hover:text-slate-800" %>
+
+  <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+    <%= avatar_pessoa(@pessoa, tamanho: "w-16 h-16 text-xl") %>
+    <div class="flex-1 min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= @pessoa.nome %></h1>
+      <% if @pessoa.nome_completo.present? %>
+        <p class="text-sm text-slate-500"><%= @pessoa.nome_completo %></p>
       <% end %>
-      <%= link_to "Editar", edit_admin_pessoa_path(@pessoa), class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 <%= @pessoa.ativo? ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-50 text-slate-500 ring-slate-200' %>">
+          <span class="w-1.5 h-1.5 rounded-full <%= @pessoa.ativo? ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
+          <%= @pessoa.ativo? ? "Ativo" : "Inativo" %>
+        </span>
+        <%= render "grupos", pessoa: @pessoa %>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% if @pessoa.ministro %>
+        <%= link_to "Ver ministro", admin_ministro_path(@pessoa.ministro), class: botao %>
+      <% end %>
+      <%= link_to "Editar", editar_path, class: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors" %>
       <% if @pessoa.removivel? %>
-        <%= button_to "Excluir", admin_pessoa_path(@pessoa), method: :delete, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors", form: { data: { turbo_confirm: "Excluir esta pessoa e seu histórico de grupos?" } } %>
+        <%= button_to "Excluir", admin_pessoa_path(@pessoa), method: :delete, class: "#{botao} text-rose-700",
+              form: { data: { turbo_confirm: "Excluir esta pessoa e seu histórico de grupos?" } } %>
       <% end %>
     </div>
   </div>
 
-  <dl class="bg-white rounded-xl border border-stone-200 shadow-sm p-6 grid gap-4 sm:grid-cols-2 max-w-3xl text-sm">
-    <div><dt class="text-stone-500">Telefone</dt><dd class="text-stone-800"><%= @pessoa.telefone.presence || "—" %></dd></div>
-    <div><dt class="text-stone-500">E-mail</dt><dd class="text-stone-800"><%= @pessoa.email.presence || "—" %></dd></div>
-    <div><dt class="text-stone-500">Status</dt><dd class="text-stone-800"><%= @pessoa.ativo? ? "Ativo" : "Inativo" %></dd></div>
-  </dl>
+  <div class="grid gap-4 sm:gap-5 lg:grid-cols-2 items-start">
+    <section class="<%= cartao %> p-5 sm:p-6">
+      <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-4">Dados</h2>
+      <dl class="space-y-4 text-sm">
+        <div>
+          <dt class="text-xs text-slate-500">Telefone</dt>
+          <dd class="mt-0.5"><%= render "telefone", pessoa: @pessoa %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">E-mail</dt>
+          <dd class="mt-0.5 break-all">
+            <% if @pessoa.email.present? %>
+              <%= mail_to @pessoa.email, class: "text-slate-800 hover:text-sky-700" %>
+            <% else %>
+              <span class="text-slate-400">Não informado</span>
+            <% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-slate-500">Nascimento</dt>
+          <dd class="mt-0.5 text-slate-800">
+            <%= @pessoa.nascimento_completo || tag.span("Não informado", class: "text-slate-400") %>
+            <% if @pessoa.aniversario_hoje? %><span class="ml-1 text-xs font-semibold text-amber-700">Aniversário hoje 🎉</span><% end %>
+          </dd>
+        </div>
+        <% if @pessoa.observacoes.present? %>
+          <div>
+            <dt class="text-xs text-slate-500">Observações</dt>
+            <dd class="mt-0.5 text-slate-800 whitespace-pre-line"><%= @pessoa.observacoes %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
 
-  <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-6 max-w-3xl">
-    <h2 class="font-semibold text-stone-800 mb-3">Grupos</h2>
-    <ul class="divide-y divide-stone-100 text-sm">
-      <% @participacoes.each do |p| %>
-        <li class="py-2 flex justify-between gap-3">
-          <%= link_to p.grupo.nome, admin_grupo_path(p.grupo), class: "text-slate-600 hover:text-slate-800 font-medium" %>
-          <span class="text-stone-500">
-            <%= p.papel.capitalize %> · desde <%= l p.inicio, format: "%d/%m/%Y" %><%= " até #{l p.fim, format: '%d/%m/%Y'}" if p.fim %>
-          </span>
-        </li>
+    <section class="<%= cartao %> p-5 sm:p-6">
+      <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Participação em grupos</h2>
+      <% if @participacoes.empty? %>
+        <p class="py-6 text-center text-sm text-slate-500">Ainda não participa de nenhum grupo.</p>
       <% end %>
-    </ul>
-    <% if @participacoes.empty? %>
-      <p class="text-sm text-stone-500">Ainda não participa de nenhum grupo.</p>
-    <% end %>
+      <ul class="divide-y divide-slate-100">
+        <% (ativas + encerradas).each do |p| %>
+          <li>
+            <%= link_to admin_grupo_path(p.grupo), class: "flex items-center justify-between gap-3 py-3 group #{'opacity-60' if p.fim}" do %>
+              <span class="min-w-0">
+                <span class="block font-medium text-slate-900 group-hover:text-sky-800"><%= p.grupo.nome %></span>
+                <span class="block text-xs text-slate-500">
+                  Desde <%= l p.inicio, format: "%d/%m/%Y" %><%= " até #{l p.fim, format: '%d/%m/%Y'}" if p.fim %>
+                </span>
+              </span>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-medium <%= p.coordenador? ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600' %>">
+                <%= p.fim ? "Encerrada" : p.papel.capitalize %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
   </div>
 </div>

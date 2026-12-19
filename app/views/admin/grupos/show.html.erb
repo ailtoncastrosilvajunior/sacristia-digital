@@ -1,44 +1,65 @@
-<div class="space-y-6">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <%= link_to "← Grupos", admin_grupos_path, class: "text-sm text-stone-500 hover:text-stone-700 mb-2 block" %>
-      <h1 class="text-2xl font-semibold text-stone-800"><%= @grupo.nome %></h1>
-      <p class="text-stone-500 mt-1"><%= @grupo.descricao %></p>
+<% content_for :title, @grupo.nome %>
+<% cartao = "rounded-2xl border border-slate-200/90 bg-white shadow-sm" %>
+<% botao = "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer" %>
+<% acao = "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer" %>
+<% escuro = "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors cursor-pointer" %>
+<% campo = "w-full rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" %>
+
+<div class="space-y-4 sm:space-y-5 max-w-5xl">
+  <%= link_to "← Grupos", admin_grupos_path, class: "inline-block text-sm font-medium text-slate-500 hover:text-slate-800" %>
+
+  <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= @grupo.nome %></h1>
+      <% if @grupo.descricao.present? %>
+        <p class="mt-0.5 text-sm text-slate-500"><%= @grupo.descricao %></p>
+      <% end %>
+      <p class="mt-2 text-sm text-slate-600">
+        <%= pluralize(@participacoes.size, "participante", plural: "participantes") %> ·
+        <%= pluralize(@participacoes.count(&:coordenador?), "coordenador", plural: "coordenadores") %>
+        <% unless @grupo.ativo? %> · <span class="font-medium text-rose-700">Inativo</span><% end %>
+      </p>
     </div>
-    <div class="flex gap-2">
-      <%= link_to "Editar", edit_admin_grupo_path(@grupo), class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Editar", edit_admin_grupo_path(@grupo), class: escuro %>
       <% unless @grupo.sistema? %>
-        <%= button_to "Excluir", admin_grupo_path(@grupo), method: :delete, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors", form: { data: { turbo_confirm: "Excluir este grupo?" } } %>
+        <%= button_to "Excluir", admin_grupo_path(@grupo), method: :delete, class: "#{botao} text-rose-700", form: { data: { turbo_confirm: "Excluir este grupo?" } } %>
       <% end %>
     </div>
   </div>
 
   <% if @grupo.sistema? %>
-    <p class="rounded-lg bg-sky-50 p-4 text-sm text-sky-900 max-w-3xl">
-      Quem entra ou sai deste grupo é definido no <%= link_to "cadastro de ministros", admin_ministros_path, class: "underline" %>. Aqui você define quem coordena.
+    <p class="rounded-2xl bg-sky-50 ring-1 ring-sky-100 px-5 py-4 text-sm text-sky-900">
+      Quem entra ou sai deste grupo é definido no <%= link_to "cadastro de ministros", admin_ministros_path, class: "font-semibold underline" %>. Aqui você define quem coordena.
     </p>
   <% else %>
-    <%= form_with scope: :participacao, url: admin_grupo_participacoes_path(@grupo), class: "bg-white rounded-xl border border-stone-200 shadow-sm p-4 max-w-3xl flex flex-col sm:flex-row gap-3" do |f| %>
+    <%= form_with scope: :participacao, url: admin_grupo_participacoes_path(@grupo), class: "#{cartao} p-4 flex flex-col sm:flex-row gap-3" do |f| %>
       <%= f.select :pessoa_id, @disponiveis.map { |p| [[p.nome, p.telefone.presence].compact.join(" · "), p.id] },
-                   { include_blank: "Escolha a pessoa..." }, required: true, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500", aria: { label: "Pessoa" } %>
-      <%= f.select :papel, Participacao::PAPEIS.map { |p| [p.capitalize, p] }, {}, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500 sm:max-w-48", aria: { label: "Papel" } %>
-      <%= f.submit "Adicionar", class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+                   { include_blank: "Adicionar pessoa..." }, required: true, class: campo, aria: { label: "Pessoa" } %>
+      <%= f.select :papel, Participacao::PAPEIS.map { |p| [p.capitalize, p] }, {}, class: "#{campo} sm:max-w-48", aria: { label: "Papel" } %>
+      <%= f.submit "Adicionar", class: escuro %>
     <% end %>
   <% end %>
 
-  <div class="bg-white rounded-xl border border-stone-200 shadow-sm max-w-3xl">
-    <ul class="divide-y divide-stone-100">
+  <div class="<%= cartao %> overflow-hidden">
+    <ul class="divide-y divide-slate-100">
       <% @participacoes.each do |p| %>
-        <li class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <%= link_to p.pessoa.nome, admin_pessoa_path(p.pessoa), class: "text-slate-600 hover:text-slate-800 font-medium" %>
-            <% if p.coordenador? %><span class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Coordenador</span><% end %>
-          </div>
-          <div class="flex gap-2 text-sm">
+        <li class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-sky-50/40 transition-colors">
+          <%= link_to admin_pessoa_path(p.pessoa), class: "flex items-center gap-3 min-w-0 group" do %>
+            <%= avatar_pessoa(p.pessoa) %>
+            <span class="min-w-0">
+              <span class="block truncate font-medium text-slate-900 group-hover:text-sky-800">
+                <%= p.pessoa.nome %>
+                <% if p.coordenador? %><span class="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">★ Coordenador</span><% end %>
+              </span>
+              <span class="block text-xs text-slate-500"><%= telefone_formatado(p.pessoa).presence || "Sem telefone" %></span>
+            </span>
+          <% end %>
+          <div class="flex gap-2 ml-auto">
             <%= button_to (p.coordenador? ? "Tornar membro" : "Tornar coordenador"), admin_grupo_participacao_path(@grupo, p),
-                          method: :patch, params: { participacao: { papel: p.coordenador? ? "membro" : "coordenador" } }, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors" %>
+                          method: :patch, params: { participacao: { papel: p.coordenador? ? "membro" : "coordenador" } }, class: acao %>
             <% unless @grupo.sistema? %>
-              <%= button_to "Remover", admin_grupo_participacao_path(@grupo, p), method: :delete, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors",
+              <%= button_to "Remover", admin_grupo_participacao_path(@grupo, p), method: :delete, class: "#{acao} text-rose-700",
                             form: { data: { turbo_confirm: "Encerrar a participação?" } } %>
             <% end %>
           </div>
@@ -46,7 +67,7 @@
       <% end %>
     </ul>
     <% if @participacoes.empty? %>
-      <p class="px-4 py-8 text-center text-sm text-stone-500">Nenhum participante.</p>
+      <p class="px-4 py-10 text-center text-sm text-slate-500">Nenhum participante ainda.</p>
     <% end %>
   </div>
 </div>

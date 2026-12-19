@@ -1,0 +1,7 @@
+<% pessoa.participacoes.reject(&:fim).sort_by { |p| p.grupo.nome }.each do |p| %>
+  <%= link_to admin_grupo_path(p.grupo),
+        class: "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 #{p.coordenador? ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-slate-50 text-slate-700 ring-slate-200'} hover:ring-slate-400" do %>
+    <% if p.coordenador? %><span aria-hidden="true">★</span><span class="sr-only">Coordena</span><% end %>
+    <%= p.grupo.nome %>
+  <% end %>
+<% end %>
