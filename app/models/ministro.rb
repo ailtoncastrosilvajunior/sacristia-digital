@@ -3,6 +3,7 @@
 class Ministro < ApplicationRecord
   include InstituicaoScoped
   include NascimentoParcial
+  include PessoaDoMinistro
 
   has_one :user, dependent: :nullify
   has_many :plantao_periodo_ministros, dependent: :destroy

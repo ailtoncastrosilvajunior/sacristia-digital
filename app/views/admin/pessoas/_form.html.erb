@@ -1,0 +1,52 @@
+<%= form_with model: [:admin, pessoa], local: true, html: { class: "space-y-5" } do |f| %>
+  <%= render "admin/shared/erros", record: pessoa %>
+
+  <div>
+    <%= f.label :nome, "Nome", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.text_field :nome, required: true, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+  </div>
+  <div>
+    <%= f.label :nome_completo, "Nome completo", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.text_field :nome_completo, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= f.label :telefone, "Telefone", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.telephone_field :telefone, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500", placeholder: "(00) 00000-0000" %>
+    </div>
+    <div>
+      <%= f.label :email, "E-mail", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.email_field :email, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :sexo, "Sexo", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.select :sexo, Ministro::SEXOS, { include_blank: "Não informado" }, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+  </div>
+  <div class="grid grid-cols-3 gap-3">
+    <div>
+      <%= f.label :nascimento_dia, "Dia", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :nascimento_dia, min: 1, max: 31, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+    </div>
+    <div>
+      <%= f.label :nascimento_mes, "Mês", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :nascimento_mes, min: 1, max: 12, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+    </div>
+    <div>
+      <%= f.label :nascimento_ano, "Ano", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :nascimento_ano, min: 1900, max: Date.current.year, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :observacoes, "Observações", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.text_area :observacoes, rows: 3, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+  </div>
+  <div class="flex items-center gap-2">
+    <%= f.check_box :ativo, class: "rounded border-stone-300 text-slate-600" %>
+    <%= f.label :ativo, "Ativo", class: "text-sm text-stone-700" %>
+  </div>
+  <div class="flex gap-3 pt-4">
+    <%= f.submit "Salvar", class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+    <%= link_to "Cancelar", admin_pessoas_path, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors" %>
+  </div>
+<% end %>

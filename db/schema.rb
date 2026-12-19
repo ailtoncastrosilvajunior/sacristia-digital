@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -157,6 +157,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.datetime "migrado_em"
     t.datetime "updated_at", null: false
     t.index ["instituicao_id"], name: "index_financeiro_configuracoes_on_instituicao_id"
+  end
+
+  create_table "grupos", force: :cascade do |t|
+    t.boolean "ativo", default: true, null: false
+    t.string "chave"
+    t.datetime "created_at", null: false
+    t.text "descricao"
+    t.bigint "instituicao_id", null: false
+    t.string "nome", null: false
+    t.datetime "updated_at", null: false
+    t.index "instituicao_id, lower((nome)::text)", name: "index_grupos_on_instituicao_nome", unique: true
+    t.index ["instituicao_id", "chave"], name: "index_grupos_on_instituicao_id_and_chave", unique: true, where: "(chave IS NOT NULL)"
+    t.index ["instituicao_id"], name: "index_grupos_on_instituicao_id"
   end
 
   create_table "igmr_paragrafos", force: :cascade do |t|
@@ -339,12 +352,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.string "nome", null: false
     t.string "nome_completo"
     t.text "observacoes"
+    t.bigint "pessoa_id"
     t.string "sexo"
     t.string "telefone"
     t.datetime "updated_at", null: false
     t.index ["instituicao_id", "email"], name: "index_ministros_on_instituicao_id_and_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["instituicao_id"], name: "index_ministros_on_instituicao_id"
     t.index ["nascimento_mes", "nascimento_dia"], name: "index_ministros_on_nascimento_mes_and_nascimento_dia"
+    t.index ["pessoa_id"], name: "index_ministros_on_pessoa_id", unique: true
   end
 
   create_table "oferta_apoios", force: :cascade do |t|
@@ -360,6 +375,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.index ["ministro_id", "data"], name: "index_oferta_apoios_on_ministro_id_and_data", unique: true
     t.index ["ministro_id"], name: "index_oferta_apoios_on_ministro_id"
     t.index ["status"], name: "index_oferta_apoios_on_status"
+  end
+
+  create_table "participacoes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "fim"
+    t.bigint "grupo_id", null: false
+    t.date "inicio", null: false
+    t.bigint "instituicao_id", null: false
+    t.string "papel", default: "membro", null: false
+    t.bigint "pessoa_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["grupo_id", "pessoa_id"], name: "index_participacoes_uma_ativa", unique: true, where: "(fim IS NULL)"
+    t.index ["grupo_id"], name: "index_participacoes_on_grupo_id"
+    t.index ["instituicao_id"], name: "index_participacoes_on_instituicao_id"
+    t.index ["pessoa_id"], name: "index_participacoes_on_pessoa_id"
+  end
+
+  create_table "pessoas", force: :cascade do |t|
+    t.boolean "ativo", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.boolean "exibir_ano_nascimento", default: false, null: false
+    t.bigint "instituicao_id", null: false
+    t.integer "nascimento_ano"
+    t.integer "nascimento_dia"
+    t.integer "nascimento_mes"
+    t.string "nome", null: false
+    t.string "nome_completo"
+    t.text "observacoes"
+    t.string "sexo"
+    t.string "telefone"
+    t.string "telefone_normalizado"
+    t.datetime "updated_at", null: false
+    t.index ["instituicao_id", "email"], name: "index_pessoas_on_instituicao_id_and_email"
+    t.index ["instituicao_id", "telefone_normalizado"], name: "index_pessoas_on_instituicao_id_and_telefone_normalizado"
+    t.index ["instituicao_id"], name: "index_pessoas_on_instituicao_id"
   end
 
   create_table "plano_contas", force: :cascade do |t|
@@ -500,6 +551,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.bigint "ministro_id"
     t.string "nome"
     t.string "perfis", default: [], null: false, array: true
+    t.bigint "pessoa_id"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
@@ -509,6 +561,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.index ["instituicao_id", "email"], name: "index_users_on_instituicao_id_and_email", unique: true
     t.index ["instituicao_id"], name: "index_users_on_instituicao_id"
     t.index ["perfis"], name: "index_users_on_perfis", using: :gin
+    t.index ["pessoa_id"], name: "index_users_on_pessoa_id"
     t.index ["sacerdote_id"], name: "index_users_on_sacerdote_id"
   end
 
@@ -531,6 +584,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   add_foreign_key "evento_escala", "sacerdotes", column: "esportula_destinatario_sacerdote_id"
   add_foreign_key "evento_escala", "tipo_servicos"
   add_foreign_key "financeiro_configuracoes", "instituicoes"
+  add_foreign_key "grupos", "instituicoes"
   add_foreign_key "importacoes_financeiras", "instituicoes"
   add_foreign_key "instituicao_planos", "instituicoes"
   add_foreign_key "instituicao_planos", "planos"
@@ -552,9 +606,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   add_foreign_key "lote_pagamento_esportulas", "instituicoes"
   add_foreign_key "lote_pagamento_esportulas", "sacerdotes", column: "destinatario_sacerdote_id"
   add_foreign_key "ministros", "instituicoes"
+  add_foreign_key "ministros", "pessoas"
   add_foreign_key "oferta_apoios", "competencia_mensal"
   add_foreign_key "oferta_apoios", "instituicoes"
   add_foreign_key "oferta_apoios", "ministros"
+  add_foreign_key "participacoes", "grupos"
+  add_foreign_key "participacoes", "instituicoes"
+  add_foreign_key "participacoes", "pessoas"
+  add_foreign_key "pessoas", "instituicoes"
   add_foreign_key "plano_contas", "instituicoes"
   add_foreign_key "plano_contas", "plano_contas", column: "conta_pai_id"
   add_foreign_key "plantao_periodo_ministros", "ministros"
@@ -573,5 +632,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   add_foreign_key "tipo_servicos", "instituicoes"
   add_foreign_key "users", "instituicoes"
   add_foreign_key "users", "ministros"
+  add_foreign_key "users", "pessoas"
   add_foreign_key "users", "sacerdotes"
 end

@@ -1,0 +1,41 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <%= link_to "← Pessoas", admin_pessoas_path, class: "text-sm text-stone-500 hover:text-stone-700 mb-2 block" %>
+      <h1 class="text-2xl font-semibold text-stone-800"><%= @pessoa.nome %></h1>
+      <p class="text-stone-500 mt-1"><%= @pessoa.nome_completo %></p>
+    </div>
+    <div class="flex gap-2">
+      <% if @pessoa.ministro %>
+        <%= link_to "Ver ministro", admin_ministro_path(@pessoa.ministro), class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors" %>
+      <% end %>
+      <%= link_to "Editar", edit_admin_pessoa_path(@pessoa), class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+      <% if @pessoa.removivel? %>
+        <%= button_to "Excluir", admin_pessoa_path(@pessoa), method: :delete, class: "px-4 py-2 border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium rounded-lg transition-colors", form: { data: { turbo_confirm: "Excluir esta pessoa e seu histórico de grupos?" } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <dl class="bg-white rounded-xl border border-stone-200 shadow-sm p-6 grid gap-4 sm:grid-cols-2 max-w-3xl text-sm">
+    <div><dt class="text-stone-500">Telefone</dt><dd class="text-stone-800"><%= @pessoa.telefone.presence || "—" %></dd></div>
+    <div><dt class="text-stone-500">E-mail</dt><dd class="text-stone-800"><%= @pessoa.email.presence || "—" %></dd></div>
+    <div><dt class="text-stone-500">Status</dt><dd class="text-stone-800"><%= @pessoa.ativo? ? "Ativo" : "Inativo" %></dd></div>
+  </dl>
+
+  <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-6 max-w-3xl">
+    <h2 class="font-semibold text-stone-800 mb-3">Grupos</h2>
+    <ul class="divide-y divide-stone-100 text-sm">
+      <% @participacoes.each do |p| %>
+        <li class="py-2 flex justify-between gap-3">
+          <%= link_to p.grupo.nome, admin_grupo_path(p.grupo), class: "text-slate-600 hover:text-slate-800 font-medium" %>
+          <span class="text-stone-500">
+            <%= p.papel.capitalize %> · desde <%= l p.inicio, format: "%d/%m/%Y" %><%= " até #{l p.fim, format: '%d/%m/%Y'}" if p.fim %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+    <% if @participacoes.empty? %>
+      <p class="text-sm text-stone-500">Ainda não participa de nenhum grupo.</p>
+    <% end %>
+  </div>
+</div>
