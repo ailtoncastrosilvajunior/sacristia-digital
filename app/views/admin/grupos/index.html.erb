@@ -1,33 +1,66 @@
-<div class="space-y-6">
-  <div class="flex items-center justify-between">
+<% content_for :title, "Grupos" %>
+<% filtro_atual = request.query_parameters.slice("status", "coordenacao").symbolize_keys %>
+<% cartoes = [
+     ["Grupos", @resumo[:grupos], admin_grupos_path, filtro_atual.empty?, "text-slate-900"],
+     ["Participantes", @resumo[:participantes], admin_pessoas_path, false, "text-emerald-700"],
+     ["Coordenadores", @resumo[:coordenadores], admin_pessoas_path(papel: "coordenador"), false, "text-amber-700"],
+     ["Sem coordenador", @resumo[:sem_coordenador], admin_grupos_path(coordenacao: "sem"), filtro_atual == { coordenacao: "sem" }, "text-rose-700"]
+   ] %>
+
+<div class="space-y-4 sm:space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold text-stone-800">Grupos</h1>
-      <p class="text-stone-500 mt-1">Ministérios, pastorais e equipes</p>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Grupos</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Ministérios, pastorais e equipes</p>
     </div>
-    <%= link_to "Novo grupo", new_admin_grupo_path, class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors cursor-pointer" %>
+    <%= link_to "+ Novo grupo", new_admin_grupo_path, class: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors" %>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+    <% cartoes.each do |rotulo, valor, caminho, ativo, cor| %>
+      <%= link_to caminho, aria: { current: (ativo ? "true" : nil) },
+            class: "rounded-2xl border bg-white px-4 py-3 shadow-sm transition-colors #{ativo ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}" do %>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500"><%= rotulo %></span>
+        <span class="block text-2xl font-semibold tabular-nums <%= cor %>"><%= valor %></span>
+      <% end %>
+    <% end %>
   </div>
 
   <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome..." } do %>
+    <%= filtro_select :status, "Status", [["Ativo", "ativo"], ["Inativo", "inativo"]] %>
+    <%= filtro_select :coordenacao, "Coordenação", [["Sem coordenador", "sem"]] %>
   <% end %>
 
-  <%= render layout: "admin/shared/list_frame", locals: { collection: @grupos } do %>
-    <table class="min-w-full divide-y divide-stone-200">
-      <thead class="bg-stone-50 sticky top-0 z-10">
-        <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Nome</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Participantes</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">Status</th>
-        </tr>
-      </thead>
-      <tbody class="bg-white divide-y divide-stone-200">
-        <% @grupos.each do |grupo| %>
-          <tr class="hover:bg-stone-50">
-            <td class="px-6 py-4"><%= link_to grupo.nome, admin_grupo_path(grupo), class: "text-slate-600 hover:text-slate-800 font-medium" %></td>
-            <td class="px-6 py-4 text-sm text-stone-600"><%= @totais.fetch(grupo.id, 0) %></td>
-            <td class="px-6 py-4 text-sm text-stone-600"><%= grupo.ativo? ? "Ativo" : "Inativo" %></td>
-          </tr>
+  <%= turbo_frame_tag "lista", target: "_top" do %>
+    <% if @grupos.empty? %>
+      <p class="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center text-sm text-slate-500">Nenhum grupo encontrado.</p>
+    <% end %>
+    <div class="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <% @grupos.each do |grupo| %>
+        <% participantes = @participacoes.fetch(grupo.id, []) %>
+        <% coordenadores = participantes.select(&:coordenador?).map { |p| p.pessoa.nome } %>
+        <%= link_to admin_grupo_path(grupo), class: "group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm hover:border-sky-300 hover:shadow-md transition-all #{'opacity-60' unless grupo.ativo?}" do %>
+          <span class="flex items-start justify-between gap-2">
+            <span class="text-lg font-semibold text-slate-900 group-hover:text-sky-800"><%= grupo.nome %></span>
+            <% unless grupo.ativo? %><span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">Inativo</span><% end %>
+          </span>
+          <span class="mt-1 block text-sm text-slate-500 line-clamp-2"><%= grupo.descricao.presence || "Sem descrição" %></span>
+          <span class="mt-4 flex items-center justify-between gap-3">
+            <span class="flex -space-x-2">
+              <% participantes.first(5).each do |p| %>
+                <%= avatar_pessoa(p.pessoa, tamanho: "w-8 h-8 text-[11px] ring-2 ring-white") %>
+              <% end %>
+            </span>
+            <span class="text-sm font-medium tabular-nums text-slate-600"><%= pluralize(participantes.size, "participante", plural: "participantes") %></span>
+          </span>
+          <span class="mt-3 block truncate border-t border-slate-100 pt-3 text-xs <%= coordenadores.any? ? 'text-amber-800' : 'text-slate-400' %>">
+            <%= coordenadores.any? ? "★ #{coordenadores.join(', ')}" : "Sem coordenador" %>
+          </span>
         <% end %>
-      </tbody>
-    </table>
+      <% end %>
+    </div>
+    <% if @grupos.total_pages > 1 %>
+      <div class="flex justify-center mt-6"><%= paginate @grupos %></div>
+    <% end %>
   <% end %>
 </div>

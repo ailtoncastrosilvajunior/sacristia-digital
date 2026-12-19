@@ -6,8 +6,20 @@ module Admin
 
     def index
       Grupo.mesc(Current.instituicao.id)
-      @grupos = busca_em(scoped(Grupo), %w[nome descricao]).ordenados_por_nome.page(params[:page])
-      @totais = Participacao.ativas.where(grupo_id: @grupos.map(&:id)).group(:grupo_id).count
+      ativas = Participacao.ativas
+      com_coordenador = ativas.where(papel: "coordenador").select(:grupo_id)
+      sem_coordenador = scoped(Grupo).where.not(id: com_coordenador)
+      @resumo = { grupos: scoped(Grupo).count,
+                  participantes: ativas.distinct.count(:pessoa_id),
+                  coordenadores: ativas.where(papel: "coordenador").distinct.count(:pessoa_id),
+                  sem_coordenador: sem_coordenador.count }
+
+      scope = busca_em(scoped(Grupo), %w[nome descricao])
+      scope = scope.where(ativo: params[:status] == "ativo") if %w[ativo inativo].include?(params[:status])
+      scope = scope.where.not(id: com_coordenador) if params[:coordenacao] == "sem"
+      @grupos = scope.ordenados_por_nome.page(params[:page])
+      @participacoes = ativas.where(grupo_id: @grupos.map(&:id)).joins(:pessoa).includes(:pessoa)
+                             .order("pessoas.nome").group_by(&:grupo_id)
     end
 
     def show

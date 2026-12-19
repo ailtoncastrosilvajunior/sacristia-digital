@@ -6,8 +6,20 @@ module Admin
     before_action :editar_pelo_ministro, only: %i[edit update]
 
     def index
-      scope = busca_em(scoped(Pessoa), %w[nome nome_completo email telefone])
+      base = scoped(Pessoa)
+      sem_telefone = base.where(telefone_normalizado: nil)
+      coordenadores = base.where(id: Participacao.ativas.where(papel: "coordenador").select(:pessoa_id))
+      @resumo = { total: base.count, ativas: base.ativas.count,
+                  coordenadores: coordenadores.count, sem_telefone: sem_telefone.count }
+
+      scope = busca_em(base, %w[nome nome_completo email telefone])
       scope = scope.where(ativo: params[:status] == "ativo") if %w[ativo inativo].include?(params[:status])
+      scope = scope.merge(sem_telefone) if params[:telefone] == "sem"
+      scope = scope.merge(coordenadores) if params[:papel] == "coordenador"
+      if params[:grupo_id].present?
+        scope = scope.where(id: Participacao.ativas.where(grupo_id: params[:grupo_id]).select(:pessoa_id))
+      end
+      @grupos = scoped(Grupo).ordenados_por_nome
       @pessoas = scope.ordenadas_por_nome.preload(participacoes: :grupo).page(params[:page])
     end
 
