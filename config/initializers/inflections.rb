@@ -15,6 +15,9 @@
 %i[en pt-BR].each do |locale|
   ActiveSupport::Inflector.inflections(locale) do |inflect|
     inflect.irregular "ministro", "ministros"
+    inflect.irregular "pessoa", "pessoas"
+    inflect.irregular "grupo", "grupos"
+    inflect.irregular "participacao", "participacoes"
     inflect.irregular "sacerdote", "sacerdotes"
     inflect.irregular "esportula", "esportulas"
     inflect.irregular "tipo_servico", "tipo_servicos"

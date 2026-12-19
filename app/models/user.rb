@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord
   include InstituicaoScoped
+  include PessoaDoUsuario
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :trackable
