@@ -283,7 +283,7 @@
     <div>
       <p class="cartaz-brand-kicker">MESC</p>
       <h1 class="cartaz-brand-title">ESCALA EXTRA</h1>
-      <p class="cartaz-brand-sub">Sacristia Digital · Comunidade Face de Cristo</p>
+      <p class="cartaz-brand-sub">Sacristia Digital · <%= Current.instituicao&.nome %></p>
     </div>
   </header>
 
@@ -343,6 +343,6 @@
       <path d="M12 2v20M5 9h14" stroke="#e8d48a" stroke-width="2.5" stroke-linecap="round"/>
     </svg>
     <p class="cartaz-footer-motto">— SERVIR É AMOR EM AÇÃO —</p>
-    <p class="cartaz-footer-sub">FACE DE CRISTO RESPLANDECEI EM NÓS</p>
+    <p class="cartaz-footer-sub"><%= Current.instituicao&.slogan_rodape.to_s.upcase %></p>
   </footer>
 </article>

@@ -26,8 +26,9 @@ module Liturgia
       resultado = call(liturgia_dia)
       return resultado unless resultado.ok?
 
-      liturgia_dia.cartaz_whatsapp.purge if liturgia_dia.cartaz_whatsapp.attached?
-      liturgia_dia.cartaz_whatsapp.attach(io: StringIO.new(resultado.png), filename: resultado.nome_arquivo, content_type: "image/png")
+      registro = CartazRegistroInstituicao.for!(liturgia_dia)
+      registro.cartaz_whatsapp.purge if registro.cartaz_whatsapp.attached?
+      registro.cartaz_whatsapp.attach(io: StringIO.new(resultado.png), filename: resultado.nome_arquivo, content_type: "image/png")
       liturgia_dia.touch
       resultado
     end
@@ -58,7 +59,9 @@ module Liturgia
 
     def montar_html
       json = CartazMescDados.call(@ld, cartaz: @cartaz).to_json.gsub("</", "<\\/")
-      TEMPLATE.read.sub("/*__DADOS__*/") { "window.CARTAZ = #{json};" }
+      html = TEMPLATE.read.sub("/*__DADOS__*/") { "window.CARTAZ = #{json};" }
+      lema = Current.instituicao&.slogan_rodape.to_s.upcase
+      html.sub("FACE DE CRISTO RESPLANDECEI EM NÓS") { ERB::Util.html_escape(lema) }
     end
 
     def opcoes(altura)

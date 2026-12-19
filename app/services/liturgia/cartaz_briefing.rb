@@ -55,7 +55,7 @@ module Liturgia
         linhas << "— Nenhum ministro de plantão neste dia (omita esta tabela) —"
       end
       linhas << ""
-      linhas << "Rodapé fixo: FACE DE CRISTO RESPLANDECEI EM NÓS"
+      linhas << "Rodapé fixo: #{Current.instituicao&.slogan_rodape.to_s.upcase}"
       linhas.join("\n")
     end
   end

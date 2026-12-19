@@ -27,7 +27,7 @@ RSpec.describe GeracaoEscalaService do
     criados = described_class.new(competencia).gerar!(modo: "substituir")
 
     expect(criados).to be >= 1
-    evento = competencia.evento_escalas.ordinarios.find_by!(horario: "09:00")
+    evento = competencia.evento_escalas.ordinarios.to_a.find { |e| e.horario.strftime("%H:%M") == "09:00" }
     expect(evento.calendario_base_id).to be_present
     expect(evento.esportula_modo).to eq("acumulado")
     expect(evento.destinatario_esportula_id).to eq(instituicao.id)

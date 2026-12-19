@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class RegistroEsportula < ApplicationRecord
+  include InstituicaoScopedVia
+  instituicao_via :sacerdote_id, "Sacerdote"
+
   belongs_to :sacerdote
   belongs_to :evento_escala, optional: true
   belongs_to :lote_pagamento_esportula, optional: true
@@ -11,6 +14,15 @@ class RegistroEsportula < ApplicationRecord
   validates :data, presence: true
   validates :valor, numericality: { greater_than_or_equal_to: 0 }
   validates :status, inclusion: { in: STATUS }
+
+  scope :da_instituicao_atual, lambda {
+    if Current.instituicao
+      joins(evento_escala: :competencia_mensal)
+        .where(competencia_mensal: { instituicao_id: Current.instituicao.id })
+    else
+      none
+    end
+  }
 
   scope :pendentes, -> { where(status: "pendente") }
   scope :pagos, -> { where(status: "pago") }

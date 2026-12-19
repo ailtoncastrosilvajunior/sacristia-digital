@@ -25,6 +25,8 @@ RSpec.describe "Perfil escala_extra", type: :request do
   end
 
   describe "acesso" do
+    before { host! "facedecristo.localhost" }
+
     before { sign_in agendador }
 
     it "leva a raiz para a área da escala extra" do

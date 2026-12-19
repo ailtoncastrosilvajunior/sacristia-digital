@@ -3,6 +3,9 @@
 # Troca combinada entre ministros: quem serve indica o substituto, e só o substituto precisa aceitar.
 # Ao aceitar, a escala é atualizada na hora (sem aprovação de admin ou coordenador).
 class SolicitacaoTroca < ApplicationRecord
+  include InstituicaoScopedVia
+  instituicao_via :substituto_id, "Ministro"
+
   STATUSES = %w[pendente aceita recusada cancelada].freeze
 
   belongs_to :escala_ministro

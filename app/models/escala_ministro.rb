@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class EscalaMinistro < ApplicationRecord
+  include InstituicaoScopedVia
+  instituicao_via :ministro_id, "Ministro"
+
   belongs_to :evento_escala
   belongs_to :ministro
   # Quem estava previsto quando houve substituição (nulo = sem troca).
