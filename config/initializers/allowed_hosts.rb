@@ -40,6 +40,6 @@ Rails.application.config.after_initialize do
       Rails.application.config.hosts << "#{inst.slug}.lvh.me"
     end
   end
-rescue ActiveRecord::NoDatabaseError, ActiveRecord::StatementInvalid
+rescue ActiveRecord::ConnectionNotEstablished, ActiveRecord::NoDatabaseError, ActiveRecord::StatementInvalid
   # Boot sem banco (assets:precompile, etc.)
 end
