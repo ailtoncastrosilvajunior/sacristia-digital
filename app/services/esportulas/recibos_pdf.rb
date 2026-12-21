@@ -37,7 +37,7 @@ module Esportulas
       raise Erro, "PDF vazio" if pdf.blank?
 
       pdf
-    rescue Grover::JavaScript::Error, Grover::BrowserRunner::Error => e
+    rescue Grover::Error => e
       raise Erro, "Não foi possível gerar o PDF (Chrome/Grover): #{e.message}"
     end
 
