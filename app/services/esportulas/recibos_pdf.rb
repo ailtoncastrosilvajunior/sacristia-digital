@@ -37,8 +37,13 @@ module Esportulas
       raise Erro, "PDF vazio" if pdf.blank?
 
       pdf
+    rescue Erro
+      raise
     rescue Grover::Error => e
       raise Erro, "Não foi possível gerar o PDF (Chrome/Grover): #{e.message}"
+    rescue StandardError => e
+      Rails.logger.error("[RecibosPdf] #{e.class}: #{e.message}\n#{e.backtrace.first(15).join("\n")}")
+      raise Erro, "Não foi possível gerar o PDF dos recibos (#{e.class}: #{e.message.truncate(120)})."
     end
 
     def self.faixas_do(recibo, visao:)
