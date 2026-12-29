@@ -187,7 +187,7 @@
       <% if r.lote? && @visao == "analitica" %>
         <% mostra_celebrante = r.itens.map(&:celebrante).uniq != [r.recebedor] %>
         <div class="relacao">
-          <% r.itens.each_slice((r.itens.size / 2.0).ceil).each do |coluna| %>
+          <% r.itens.each_slice([(r.itens.size / 2.0).ceil, 1].max).each do |coluna| %>
             <table>
               <thead>
                 <tr><th>Data</th><th>Hora</th><th>Celebração</th><% if mostra_celebrante %><th>Celebrante</th><% end %><th class="num">Valor</th></tr>
