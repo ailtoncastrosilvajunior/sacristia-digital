@@ -3,7 +3,7 @@
 class EsportulasDestinatarioAcumuladoResumo
   Linha = Struct.new(
     :destinatario_tipo, :destinatario_esportula, :destinatario_sacerdote,
-    :nome, :missas, :previsto, :realizado, :saldo, :lancamento_caixa, :lote_pagamento_esportula,
+    :nome, :missas, :confissoes, :total_servicos, :previsto, :realizado, :saldo, :lancamento_caixa, :lote_pagamento_esportula,
     keyword_init: true
   )
 
@@ -38,6 +38,7 @@ class EsportulasDestinatarioAcumuladoResumo
       realizado = evs.sum { |e| e.esportula_paga? ? e.valor_esportula.to_d : 0.to_d }
       saldo = previsto - realizado
       missas = evs.count { |e| e.tipo_servico.nome.to_s.match?(/missa/i) }
+      confissoes = evs.count { |e| e.tipo_servico.nome.to_s.match?(/confiss/i) }
       lancamento = lancamento_caixa_acumulado(evs, saldo: saldo, previsto: previsto)
       lote = lote_pagamento_acumulado(evs, saldo: saldo, previsto: previsto)
 
@@ -47,6 +48,8 @@ class EsportulasDestinatarioAcumuladoResumo
         destinatario_sacerdote: sample.esportula_destinatario_sacerdote,
         nome: sample.esportula_destinatario_nome,
         missas: missas,
+        confissoes: confissoes,
+        total_servicos: evs.size,
         previsto: previsto,
         realizado: realizado,
         saldo: saldo,

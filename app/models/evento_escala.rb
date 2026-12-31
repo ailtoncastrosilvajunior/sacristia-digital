@@ -39,6 +39,10 @@ class EventoEscala < ApplicationRecord
   validates :esportula_modo, inclusion: { in: ESPORTULA_MODOS }
   validates :esportula_destinatario_tipo, inclusion: { in: ESPORTULA_DESTINATARIO_TIPOS }
   validate :plantao_apenas_para_extra
+  validate :esportula_paga_nao_alteravel, on: :update
+  validates :destinatario_esportula_id, presence: { message: "é obrigatória quando o destinatário é uma instituição" },
+            if: -> { esportula_destinatario_tipo == "instituicao" &&
+                     (new_record? || will_save_change_to_esportula_destinatario_tipo? || will_save_change_to_destinatario_esportula_id?) }
   before_validation { self.proclamacao_palavra = proclamacao_palavra.presence&.strip }
 
   # Preenche a escala do evento com os ministros do bloco de plantão (cópia).
@@ -82,6 +86,13 @@ class EventoEscala < ApplicationRecord
   def registro_esportula_vinculado
     registro_esportulas.first
   end
+
+  # Campos que alteram o pagamento: com a espórtula já paga (individual ou em lote), só mudam após o estorno.
+  ESPORTULA_CAMPOS_BLOQUEADOS_SE_PAGA = {
+    "sacerdote_id" => "celebrante", "valor_esportula" => "valor da espórtula", "esportula_modo" => "modo de pagamento",
+    "esportula_destinatario_tipo" => "tipo de destinatário", "esportula_destinatario_sacerdote_id" => "sacerdote destinatário",
+    "destinatario_esportula_id" => "instituição", "competencia_mensal_id" => "competência"
+  }.freeze
 
   def esportula_paga?
     registro_esportula_vinculado&.status == "pago"
@@ -170,5 +181,16 @@ class EventoEscala < ApplicationRecord
     if plantao_periodo && plantao_periodo.competencia_mensal_id != competencia_mensal_id
       errors.add(:plantao_periodo_id, "deve pertencer à mesma competência do evento")
     end
+  end
+
+  def esportula_paga_nao_alteravel
+    alterados = ESPORTULA_CAMPOS_BLOQUEADOS_SE_PAGA.select { |campo, _| will_save_change_to_attribute?(campo) }.values
+    if will_save_change_to_data? && data_in_database && (data.year != data_in_database.year || data.month != data_in_database.month)
+      alterados << "data (mudaria a competência)"
+    end
+    alterados << "status (cancelamento)" if will_save_change_to_status? && status == "cancelado"
+    return if alterados.empty? || !esportula_paga?
+
+    errors.add(:base, "Espórtula já paga: estorne o pagamento antes de alterar #{alterados.to_sentence}.")
   end
 end

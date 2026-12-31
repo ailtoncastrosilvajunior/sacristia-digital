@@ -1,5 +1,5 @@
 <%# locals: competencia, linhas %>
-<div class="rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 overflow-hidden ring-1 ring-slate-100 min-w-0 w-full">
+<div id="esportulas_acumulado_card" class="rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 overflow-hidden ring-1 ring-slate-100 min-w-0 w-full">
   <div class="px-3 py-2 border-b border-slate-700/50 bg-gradient-to-br from-slate-800 via-slate-800 to-sky-900 text-white flex flex-wrap items-center justify-between gap-2">
     <div class="min-w-0">
       <p class="text-[9px] font-semibold uppercase tracking-widest text-sky-300/90">Pagamentos acumulados</p>
@@ -18,9 +18,10 @@
         <thead class="sticky top-0 z-10 bg-slate-800 text-[9px] font-bold uppercase tracking-wide text-slate-300 border-b border-slate-700">
           <tr>
             <th class="px-2 py-1.5 text-left">Destinatário</th>
-            <th class="px-1 py-1.5 text-center w-8">M</th>
-            <th class="px-1.5 py-1.5 text-right text-emerald-200/90">Prev.</th>
-            <th class="px-1.5 py-1.5 text-right text-indigo-200/90">Saldo</th>
+            <th class="px-1 py-1.5 text-center w-7" title="Missas">M</th>
+            <th class="px-1 py-1.5 text-center w-7" title="Confissões">C</th>
+            <th class="px-1 py-1.5 text-center w-7" title="Serviços">Σ</th>
+            <th class="px-1.5 py-1.5 text-right"><span class="text-emerald-200/90">Prev.</span> / <span class="text-indigo-200/90">Saldo</span></th>
             <th class="px-1 py-1.5 min-w-[4.5rem] text-center"></th>
           </tr>
         </thead>
@@ -30,10 +31,26 @@
                 data-esportula-resumo-filter-target="destinatarioRow"
                 data-nome="<%= linha.nome %>">
               <td class="px-2 py-1.5 font-semibold text-slate-800 truncate max-w-[8rem]" title="<%= linha.nome %>"><%= linha.nome %></td>
-              <td class="px-1 py-1.5 text-center tabular-nums text-stone-600"><%= linha.missas %></td>
-              <td class="px-1.5 py-1.5 text-right tabular-nums font-medium text-emerald-900 whitespace-nowrap"><%= number_to_currency(linha.previsto, precision: 0) %></td>
-              <td class="px-1.5 py-1.5 text-right tabular-nums font-bold whitespace-nowrap <%= linha.saldo.zero? && linha.previsto.positive? ? 'text-emerald-700' : 'text-indigo-800' %>">
-                <%= number_to_currency(linha.saldo, precision: 0) %>
+              <td class="px-1 py-1.5 text-center">
+                <% if linha.missas.positive? %>
+                  <span class="inline-flex min-w-[1.25rem] justify-center rounded-md bg-sky-100 px-1 py-0.5 text-[10px] font-bold tabular-nums text-sky-800 ring-1 ring-sky-200/80"><%= linha.missas %></span>
+                <% else %>
+                  <span class="text-slate-300 tabular-nums">·</span>
+                <% end %>
+              </td>
+              <td class="px-1 py-1.5 text-center">
+                <% if linha.confissoes.positive? %>
+                  <span class="inline-flex min-w-[1.25rem] justify-center rounded-md bg-amber-100 px-1 py-0.5 text-[10px] font-bold tabular-nums text-amber-900 ring-1 ring-amber-200/80"><%= linha.confissoes %></span>
+                <% else %>
+                  <span class="text-slate-300 tabular-nums">·</span>
+                <% end %>
+              </td>
+              <td class="px-1 py-1.5 text-center">
+                <span class="inline-flex min-w-[1.35rem] justify-center rounded-md bg-slate-200/80 px-1 py-0.5 text-[10px] font-black tabular-nums text-slate-800"><%= linha.total_servicos %></span>
+              </td>
+              <td class="px-1.5 py-1.5 text-right tabular-nums whitespace-nowrap leading-tight">
+                <span class="block font-medium text-emerald-900" title="Previsto"><%= number_to_currency(linha.previsto, precision: 0) %></span>
+                <span class="block font-bold <%= linha.saldo.zero? && linha.previsto.positive? ? 'text-emerald-700' : 'text-indigo-800' %>" title="Saldo"><%= number_to_currency(linha.saldo, precision: 0) %></span>
               </td>
               <td class="px-1 py-1.5 text-center">
                 <% if linha.saldo.positive? %>

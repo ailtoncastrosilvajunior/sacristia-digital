@@ -32,7 +32,8 @@ module Admin
     def edit_evento_from_esportulas_path(evento)
       edit_admin_evento_escala_path(
         evento,
-        return_to: esportulas_competencia_return_path(evento.competencia_mensal_id)
+        return_to: esportulas_competencia_return_path(evento.competencia_mensal_id),
+        origem: "esportulas"
       )
     end
 

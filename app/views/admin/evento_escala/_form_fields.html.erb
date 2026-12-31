@@ -1,4 +1,7 @@
 <%# Campos compartilhados entre new, edit e form_modal %>
+<div class="space-y-5" data-controller="evento-esportula"
+     data-evento-esportula-formas-value="<%= Sacerdote.ativos.pluck(:id, :forma_esportula).to_h.to_json %>"
+     data-action="change->evento-esportula#celebranteMudou">
 <div>
   <%= f.label :tipo_servico_id, "Tipo de serviço", class: "block text-sm font-medium text-stone-700 mb-1" %>
   <%= f.collection_select :tipo_servico_id, TipoServico.ativos, :id, :nome, { include_blank: @evento.persisted? ? false : "Selecione..." },
@@ -8,7 +11,11 @@
 <div class="grid grid-cols-2 gap-4">
   <div>
     <%= f.label :data, class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.date_field :data, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+    <div class="flex items-center gap-3">
+      <%= f.date_field :data, class: "flex-1 min-w-0 px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500",
+            data: { evento_esportula_target: "data", action: "input->evento-esportula#atualizarDiaSemana change->evento-esportula#atualizarDiaSemana" } %>
+      <span class="text-sm font-medium text-stone-600 whitespace-nowrap" data-evento-esportula-target="diaSemana"></span>
+    </div>
   </div>
   <div>
     <%= f.label :horario, class: "block text-sm font-medium text-stone-700 mb-1" %>
@@ -35,7 +42,7 @@
 
 <div>
   <%= f.label :valor_esportula, "Valor espórtula (opcional)", class: "block text-sm font-medium text-stone-700 mb-1" %>
-  <%= f.number_field :valor_esportula, step: 0.01, min: 0, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+  <%= f.number_field :valor_esportula, step: 0.01, min: 0, disabled: (@evento.persisted? && @evento.esportula_paga?), class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
 </div>
 
 <%= render "esportula_pagamento_fields", f: f %>
@@ -73,4 +80,5 @@
 <div>
   <%= f.label :observacoes, class: "block text-sm font-medium text-stone-700 mb-1" %>
   <%= f.text_area :observacoes, rows: 2, class: "w-full px-4 py-2.5 rounded-lg border border-stone-300 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500" %>
+</div>
 </div>

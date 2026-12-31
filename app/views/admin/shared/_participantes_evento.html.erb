@@ -30,7 +30,7 @@
     <div data-ministro-ids-container></div>
     <input type="hidden" name="<%= campo.call(:ministro_coordenador_id) %>" data-escalar-ministros-target="ministroCoordenadorId" value="<%= evento.ministro_coordenador&.id %>">
     <input type="hidden" name="<%= campo.call(:ministro_adoracao_id) %>" data-escalar-ministros-target="ministroAdoracaoId" value="<%= evento.ministro_adoracao&.id %>">
-    <input type="hidden" name="<%= campo.call(:sacerdote_id) %>" data-escalar-ministros-target="sacerdoteId" value="<%= evento.sacerdote_id %>">
+    <input type="hidden" name="<%= campo.call(:sacerdote_id) %>" data-escalar-ministros-target="sacerdoteId" data-evento-esportula-target="celebrante" value="<%= evento.sacerdote_id %>">
 
     <%# Sacerdote %>
     <section class="rounded-2xl border border-stone-200/90 bg-white shadow-md shadow-stone-900/5 ring-1 ring-stone-100 overflow-hidden">

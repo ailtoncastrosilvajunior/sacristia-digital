@@ -310,7 +310,11 @@ export default class extends Controller {
       this.ministroAdoracaoIdTarget.value = this.adoracaoId || ""
     }
     if (this.hasSacerdoteIdTarget) {
-      this.sacerdoteIdTarget.value = this.sacerdoteId || ""
+      const novo = this.sacerdoteId ? String(this.sacerdoteId) : ""
+      if (this.sacerdoteIdTarget.value !== novo) {
+        this.sacerdoteIdTarget.value = novo
+        this.sacerdoteIdTarget.dispatchEvent(new Event("change", { bubbles: true }))
+      }
     }
   }
 

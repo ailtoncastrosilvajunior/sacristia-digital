@@ -49,6 +49,18 @@
   </div>
 
   <% if @competencia.present? %>
+    <%# Edição de evento em modal: ao salvar, só os blocos afetados são atualizados (sem recarregar a tela). %>
+    <div data-controller="modal">
+      <div data-modal-target="backdrop"
+           class="fixed inset-0 z-[60] hidden items-center justify-center bg-stone-900/50 p-3 sm:p-6"
+           data-action="click->modal#closeBackground">
+        <div class="flex w-full max-w-2xl justify-center" data-action="click->modal#stopPropagation">
+          <%= turbo_frame_tag "evento_modal",
+                data: { modal_target: "frame", action: "turbo:frame-load->modal#show turbo:frame-render->modal#show" } %>
+        </div>
+      </div>
+    </div>
+
     <div data-modal-target="backdrop"
          class="fixed inset-0 z-[60] hidden items-center justify-center bg-stone-900/50 p-3 sm:p-6"
          data-action="click->modal#closeBackground">
@@ -81,7 +93,7 @@
         <div class="px-4 py-2.5 border-b border-stone-100 bg-gradient-to-b from-white to-stone-50/90 flex items-center justify-between gap-3">
           <div>
             <h2 class="text-sm font-semibold text-stone-900"><%= @competencia.label %> — eventos ordinários</h2>
-            <p class="text-[11px] text-stone-500"><%= @eventos.size %> ordinários com espórtula · agrupados por dia</p>
+            <p id="esportulas_eventos_contagem" class="text-[11px] text-stone-500"><%= @eventos.size %> ordinários com espórtula · agrupados por dia</p>
           </div>
         </div>
         <% if @eventos.any? %>
@@ -105,7 +117,7 @@
                   <th class="px-1 py-1.5 text-center">✓</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="esportulas_eventos_tbody">
                 <%= render "admin/registros_esportula/competencia/eventos_tbody", eventos: @eventos %>
               </tbody>
             </table>

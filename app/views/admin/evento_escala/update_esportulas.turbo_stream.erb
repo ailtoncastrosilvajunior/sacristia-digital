@@ -1,0 +1,18 @@
+<%# Edição de evento aberta na tela de espórtulas: atualiza lista, totais, resumo e acumulados. %>
+<%= turbo_stream.replace "esportulas_eventos_tbody" do %>
+  <tbody id="esportulas_eventos_tbody">
+    <%= render "admin/registros_esportula/competencia/eventos_tbody", eventos: @eventos %>
+  </tbody>
+<% end %>
+<%= turbo_stream.update "esportulas_eventos_contagem", "#{@eventos.size} ordinários com espórtula · agrupados por dia" %>
+<%= turbo_stream.replace "esportulas_competencia_totais",
+      partial: "admin/registros_esportula/competencia/totais",
+      locals: { competencia: @competencia, resumo_totais: @resumo_totais } %>
+<%= turbo_stream.replace "esportulas_competencia_resumo",
+      partial: "admin/registros_esportula/competencia/resumo_table",
+      locals: { resumo_por_sacerdote: @resumo_por_sacerdote, resumo_totais: @resumo_totais, resumo_eventos_map: @resumo_eventos_map } %>
+<%= turbo_stream.replace "esportulas_acumulado_card",
+      partial: "admin/registros_esportula/competencia/acumulado_card",
+      locals: { competencia: @competencia, linhas: @resumo_acumulado } %>
+<%= turbo_stream.update "flash_container", partial: "shared/flash" %>
+<%= turbo_stream.update "evento_modal", "" %>

@@ -3,6 +3,7 @@
 module Admin
   class EventoEscalaController < Admin::BaseController
     include Admin::ReturnToRedirect
+    include Admin::EsportulasCompetenciaDados
     before_action :set_evento_completo, only: [:show]
     before_action :set_evento, only: [:edit, :update, :destroy, :escalar_ministros, :update_escalar_ministros]
     before_action :set_competencia, only: [:new, :create]
@@ -63,6 +64,8 @@ module Admin
         atualizar_coordenador(@evento)
         aplicar_esportula_pos_save!(@evento, recalcular: params[:recalcular_esportula_regra].present?)
         RegistroEsportula.sync_from_evento!(@evento)
+        return responder_update_esportulas if params[:origem] == "esportulas"
+
         redirect_with_return_to(
           default: admin_competencia_mensal_path(@evento.competencia_mensal, filter_params),
           notice: "Evento atualizado com sucesso."
@@ -132,6 +135,15 @@ module Admin
     end
 
     private
+
+    # Edição aberta na tela de espórtulas: atualiza só os blocos afetados, sem recarregar a página.
+    def responder_update_esportulas
+      @evento.reload
+      @competencia = @evento.competencia_mensal
+      load_esportulas_competencia_dados(@competencia)
+      flash.now[:notice] = "Evento atualizado com sucesso."
+      render :update_esportulas, formats: :turbo_stream
+    end
 
     # Carrega tudo o que o drawer/ficha exibe em 1 consulta + 1 por associação (sem N+1).
     def set_evento_completo
