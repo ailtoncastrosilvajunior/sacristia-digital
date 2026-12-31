@@ -2,6 +2,7 @@
 
 module Admin
   class RegistrosEsportulaController < Admin::BaseController
+    include Admin::EsportulasCompetenciaDados
     require_instituicao_modulo! :esportulas
     before_action :set_registro, only: [:show, :edit, :update, :destroy]
 
@@ -178,13 +179,6 @@ module Admin
       params.require(:registro_esportula).permit(:sacerdote_id, :evento_escala_id, :data, :forma_pagamento, :valor, :status, :competencia_ano, :competencia_mes)
     end
 
-    def load_esportulas_competencia_dados(competencia)
-      @eventos = eventos_esportula_da_competencia(competencia)
-      @resumo_eventos_map = helpers.esportula_resumo_eventos_map(@eventos)
-      @resumo_por_sacerdote, @resumo_totais = EsportulasCompetenciaResumo.call(competencia)
-      @resumo_acumulado = EsportulasDestinatarioAcumuladoResumo.call(competencia)
-    end
-
     def preparar_resposta_toggle_evento!(evento)
       evento.reload
       @competencia = evento.competencia_mensal
@@ -206,19 +200,6 @@ module Admin
             alert: mensagem
         end
       end
-    end
-
-    def eventos_esportula_da_competencia(competencia)
-      lista = competencia.evento_escalas
-        .ordinarios
-        .nao_cancelados
-        .includes(
-          :tipo_servico, :sacerdote, :destinatario_esportula, :calendario_base, :esportula_destinatario_sacerdote,
-          registro_esportulas: [:lancamento_caixa, { lote_pagamento_esportula: :lancamento_caixa }]
-        )
-        .order(:data, :horario)
-        .to_a
-      lista.select { |e| e.valor_esportula.to_d.positive? }
     end
 
     def resolve_competencia_para_esportulas
