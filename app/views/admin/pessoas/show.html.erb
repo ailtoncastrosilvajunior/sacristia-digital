@@ -1,10 +1,10 @@
 <% content_for :title, @pessoa.nome %>
 <% ativas, encerradas = @participacoes.partition { |p| p.fim.nil? } %>
-<% editar_path = @pessoa.ministro ? edit_admin_ministro_path(@pessoa.ministro) : edit_admin_pessoa_path(@pessoa) %>
+<% editar_path = @pessoa.ministro ? edit_admin_ministro_path(@pessoa.ministro) : edit_admin_pessoa_path(@pessoa, return_to: retorno_atual) %>
 <% cartao = ui(:cartao) %>
 
 <div class="space-y-4 sm:space-y-5 max-w-5xl">
-  <%= ui_voltar "Pessoas", admin_pessoas_path %>
+  <%= ui_voltar "Pessoas", lista_pessoas_path %>
 
   <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
     <%= avatar_pessoa(@pessoa, tamanho: "w-16 h-16 text-xl") %>
@@ -22,9 +22,9 @@
       <% if @pessoa.ministro %>
         <%= ui_botao "Ver ministro", admin_ministro_path(@pessoa.ministro), variante: :secundario %>
       <% end %>
-      <%= ui_botao "Editar", editar_path %>
+      <%= ui_botao (@pessoa.ministro ? "Editar ministro" : "Editar"), editar_path %>
       <% if @pessoa.removivel? %>
-        <%= ui_botao "Excluir", admin_pessoa_path(@pessoa), variante: :perigo, method: :delete,
+        <%= ui_botao "Excluir", admin_pessoa_path(@pessoa, return_to: retorno_atual), variante: :perigo, method: :delete,
               form: { data: { turbo_confirm: "Excluir esta pessoa e seu histórico de grupos?" } } %>
       <% end %>
     </div>

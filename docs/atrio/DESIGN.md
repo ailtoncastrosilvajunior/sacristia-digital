@@ -223,3 +223,11 @@ Helper `avatar_pessoa(pessoa, tamanho:)`: iniciais coloridas, estável por nome.
 2. ✅ **Página de referência** `/admin/estilo`.
 3. **Decidir** (propostos acima): ícone para espaços e grupos no lugar do avatar; estado de erro de campo; barra de ação em lote; Esc e foco no modal.
 4. Migrar Ministros e Sacerdotes (já na fila do ESCOPO) e depois as demais telas, uma de cada vez, ao serem mexidas. Ao migrar uma tela, troque as receitas copiadas por `ui_*` e compare o texto visível antes e depois.
+
+## Cabeçalho de página e retorno à lista
+
+- Todo título de página usa `shared/ui/page_header` (um `h1` por página). Com `voltar_texto:` e `voltar_para:` ele mostra o link "← …" acima do título; `shared/ui/form_page` já faz isso.
+- Larguras padrão: lista = toda a largura; detalhe = `max-w-5xl`; formulário = `max-w-2xl`.
+- **Voltar, Cancelar e Salvar mantêm o contexto.** A lista repassa a própria URL em `return_to` (busca, filtros e página) nos links da linha, em "+ Nova" e nos atalhos; detalhe e formulário repassam adiante (campo oculto via `admin/shared/return_to_hidden`) e o controlador volta a ele depois de salvar ou excluir. O controlador só aceita `return_to` que seja a própria lista (exemplo em `Admin::PessoasController#lista_pessoas_path`); qualquer outro valor é ignorado. Sem `return_to`, as URLs ficam limpas.
+- No formulário de edição o "voltar" leva ao detalhe da pessoa; no de criação, à lista.
+- Se o botão leva a outra tela de edição (ex.: pessoa que é ministro), o rótulo diz para onde vai ("Editar ministro").

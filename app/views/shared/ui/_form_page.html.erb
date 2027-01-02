@@ -1,8 +1,7 @@
 <%# Página de formulário (novo/editar): link de volta, título e o formulário num cartão.
     Locals: titulo, voltar_texto, voltar_para. O formulário vai no bloco. %>
 <div class="space-y-4 sm:space-y-5 max-w-2xl">
-  <%= ui_voltar voltar_texto, voltar_para %>
-  <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= titulo %></h1>
+  <%= render "shared/ui/page_header", titulo: titulo, voltar_texto: voltar_texto, voltar_para: voltar_para %>
   <div class="<%= ui(:cartao) %> p-5 sm:p-6">
     <%= yield %>
   </div>

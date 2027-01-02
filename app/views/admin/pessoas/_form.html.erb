@@ -1,4 +1,5 @@
 <%= form_with model: [:admin, pessoa], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
+  <%= render "admin/shared/return_to_hidden", return_to: retorno_atual %>
   <%= render "admin/shared/erros", record: pessoa %>
   <%= ui_legenda_obrigatorio %>
 
@@ -21,5 +22,5 @@
   <% end %>
   <%= ui_campo f, :text_area, :observacoes, "Observações", rows: 3 %>
   <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar a pessoa. O cadastro e o histórico são mantidos." %>
-  <%= ui_form_acoes f, pessoa.persisted? ? admin_pessoa_path(pessoa) : admin_pessoas_path %>
+  <%= ui_form_acoes f, pessoa.persisted? ? pessoa_com_retorno_path(pessoa) : lista_pessoas_path %>
 <% end %>

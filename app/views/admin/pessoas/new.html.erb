@@ -1,4 +1,4 @@
 <% content_for :title, "Nova pessoa" %>
-<%= render layout: "shared/ui/form_page", locals: { titulo: "Nova pessoa", voltar_texto: "Pessoas", voltar_para: admin_pessoas_path } do %>
+<%= render layout: "shared/ui/form_page", locals: { titulo: "Nova pessoa", voltar_texto: "Pessoas", voltar_para: lista_pessoas_path } do %>
   <%= render "form", pessoa: @pessoa %>
 <% end %>

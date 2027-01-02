@@ -11,5 +11,5 @@
 <% elsif pessoa.ministro %>
   <%= link_to "+ Adicionar", edit_admin_ministro_path(pessoa.ministro), class: "inline-block py-2 -my-2 text-xs font-medium text-slate-600 hover:text-sky-700" %>
 <% else %>
-  <%= link_to "+ Adicionar", edit_admin_pessoa_path(pessoa), class: "inline-block py-2 -my-2 text-xs font-medium text-slate-600 hover:text-sky-700" %>
+  <%= link_to "+ Adicionar", edit_admin_pessoa_path(pessoa, return_to: retorno_atual), class: "inline-block py-2 -my-2 text-xs font-medium text-slate-600 hover:text-sky-700" %>
 <% end %>

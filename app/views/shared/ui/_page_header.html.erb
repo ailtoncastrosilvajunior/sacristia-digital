@@ -1,5 +1,9 @@
-<%# Cabeçalho de página: título, subtítulo e, opcionalmente, a ação primária (bloco).
-    Uso: render layout: "shared/ui/page_header", locals: { titulo: "Pessoas", subtitulo: "..." } do, com o botão primário dentro do bloco. %>
+<%# Cabeçalho de página: link de voltar (opcional), título, subtítulo e, opcionalmente, a ação primária (bloco).
+    Locals: titulo; subtitulo, voltar_texto e voltar_para (opcionais). O botão primário vai dentro do bloco.
+    Larguras padrão: lista = toda a largura; detalhe = max-w-5xl; formulário = max-w-2xl. %>
+<% if local_assigns[:voltar_para].present? %>
+  <div class="-mb-2 sm:-mb-3"><%= ui_voltar voltar_texto, voltar_para %></div>
+<% end %>
 <div class="flex flex-wrap items-center justify-between gap-3">
   <div>
     <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= titulo %></h1>
