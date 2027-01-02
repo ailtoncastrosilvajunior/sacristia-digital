@@ -20,7 +20,7 @@ module UiHelper
     caixa_selecao: "h-5 w-5 rounded border-slate-300 text-slate-700",
     cartao: "rounded-2xl border border-slate-200/90 bg-white shadow-sm",
     cartao_lista: "rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 ring-1 ring-slate-100 overflow-hidden",
-    rotulo_secao: "text-[11px] font-bold uppercase tracking-wider text-slate-500",
+    rotulo_secao: "text-xs font-bold uppercase tracking-wider text-slate-500",
     aviso: "rounded-2xl bg-sky-50 ring-1 ring-sky-100 px-5 py-4 text-sm text-sky-900"
   }.freeze
 

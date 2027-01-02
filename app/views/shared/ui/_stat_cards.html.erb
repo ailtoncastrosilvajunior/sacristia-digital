@@ -4,7 +4,7 @@
   <% cartoes.each do |c| %>
     <%= link_to c[:caminho], aria: { current: (c[:ativo] ? "true" : nil) },
           class: "rounded-2xl border bg-white px-4 py-3 shadow-sm transition-colors #{c[:ativo] ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}" do %>
-      <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500"><%= c[:rotulo] %></span>
+      <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500"><%= c[:rotulo] %></span>
       <span class="block text-2xl font-semibold tabular-nums <%= UiHelper::TONS_TEXTO.fetch(c[:tom] || :neutro) %>"><%= c[:valor] %></span>
     <% end %>
   <% end %>
