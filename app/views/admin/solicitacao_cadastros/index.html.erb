@@ -9,7 +9,7 @@
     </p>
   </div>
 
-  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome, email ou telefone..." } do %>
+  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome, email ou telefone...", rotulo_busca: "Buscar solicitações de cadastro" } do %>
     <%= filtro_select :status, "Status", [["Pendentes", "pendente"], ["Aprovadas", "aprovada"], ["Rejeitadas", "rejeitada"], ["Todas", "todas"]] %>
   <% end %>
 

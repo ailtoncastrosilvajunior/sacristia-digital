@@ -27,7 +27,7 @@
     <% end %>
   </div>
 
-  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome, email ou telefone..." } do %>
+  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por nome, email ou telefone...", rotulo_busca: "Buscar pessoas" } do %>
     <%= filtro_select :grupo_id, "Grupo", @grupos.map { |g| [g.nome, g.id] } %>
     <%= filtro_select :status, "Status", [["Ativo", "ativo"], ["Inativo", "inativo"]] %>
     <%= filtro_select :papel, "Papel", [["Coordenador", "coordenador"]] %>

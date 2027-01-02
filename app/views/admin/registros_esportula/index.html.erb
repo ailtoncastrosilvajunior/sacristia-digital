@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por sacerdote..." } do %>
+  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por sacerdote...", rotulo_busca: "Buscar espórtulas" } do %>
     <%= filtro_select :status, "Status", RegistroEsportula::STATUS.map { |s| [s.capitalize, s] } %>
     <%= filtro_select :sacerdote_id, "Sacerdote", Sacerdote.ordenados_por_nome.map { |s| [s.nome, s.id] } %>
   <% end %>

@@ -18,6 +18,15 @@
   }
 }
 
+/* Lista atualizada pela busca/filtros (turbo-frame): esmaece enquanto carrega, sem bloquear a tela */
+turbo-frame[busy] {
+  opacity: 0.55;
+  transition: opacity 150ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  turbo-frame[busy] { transition: none; }
+}
+
 /* Barra de progresso do Turbo Drive (navegação) */
 .turbo-progress-bar {
   height: 3px !important;

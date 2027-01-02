@@ -19,6 +19,12 @@ export default class extends Controller {
     if (!this.hasBadgeTarget) return
     const count = this.filterTargets.filter((el) => el.value !== "").length
     this.badgeTarget.textContent = count
+    if (count > 0) {
+      const sr = document.createElement("span")
+      sr.className = "sr-only"
+      sr.textContent = count === 1 ? " filtro ativo" : " filtros ativos"
+      this.badgeTarget.append(sr)
+    }
     this.badgeTarget.classList.toggle("hidden", count === 0)
   }
 

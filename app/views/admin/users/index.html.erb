@@ -12,7 +12,7 @@
     <% end %>
   </div>
 
-  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por e-mail ou nome..." } do %>
+  <%= render layout: "admin/shared/list_toolbar", locals: { placeholder: "Buscar por e-mail ou nome...", rotulo_busca: "Buscar usuários" } do %>
     <%= filtro_select :perfil, "Perfil", User::PERFIS_VALIDOS.map { |p| [t("user.perfis.#{p}", default: p.humanize), p] } %>
   <% end %>
 

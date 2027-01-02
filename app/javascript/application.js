@@ -27,11 +27,29 @@ function hideAppPageLoading() {
 // Para controllers Stimulus que fazem fetch próprio (ex.: PDF de recibos) usarem o mesmo "Carregando…".
 window.appPageLoading = { show: showAppPageLoading, hide: hideAppPageLoading }
 
-document.addEventListener("turbo:before-visit", showAppPageLoading)
-document.addEventListener("turbo:load", hideAppPageLoading)
-document.addEventListener("turbo:fetch-request-error", hideAppPageLoading)
-document.addEventListener("turbo:submit-start", showAppPageLoading)
+// Busca/filtro que só atualiza um turbo-frame (GET com data-turbo-frame): não cobre a tela
+// com o "Carregando…" (ele piscava a cada pausa na digitação). O frame esmaece via CSS (turbo-frame[busy]).
+let envioSoDoFrame = false
+
+function envioAtualizaSoFrame(event) {
+  const form = event.target
+  if (!(form instanceof HTMLFormElement)) return false
+  const metodo = (event.detail?.formSubmission?.method || form.method || "get").toString().toLowerCase()
+  const frame = event.detail?.formSubmission?.submitter?.dataset?.turboFrame || form.dataset.turboFrame
+  return metodo === "get" && Boolean(frame) && frame !== "_top"
+}
+
+document.addEventListener("turbo:before-visit", () => { if (!envioSoDoFrame) showAppPageLoading() })
+document.addEventListener("turbo:load", () => { envioSoDoFrame = false; hideAppPageLoading() })
+document.addEventListener("turbo:fetch-request-error", () => { envioSoDoFrame = false; hideAppPageLoading() })
+document.addEventListener("turbo:submit-start", (event) => {
+  envioSoDoFrame = envioAtualizaSoFrame(event)
+  if (!envioSoDoFrame) showAppPageLoading()
+})
 document.addEventListener("turbo:submit-end", hideAppPageLoading)
+// Adiado: se o Turbo registrar a URL no histórico (turbo-action "advance") logo após o frame-load,
+// essa visita ainda conta como parte da busca e não mostra o overlay.
+document.addEventListener("turbo:frame-load", () => { setTimeout(() => { envioSoDoFrame = false }, 0) })
 
 // Formulários sem Turbo (ex.: geração de cartaz, que demora) também mostram o "Carregando…".
 // Opt-in: data-carregando no <form>. O overlay some ao carregar a próxima página (redirect) ou ao voltar (pageshow).
