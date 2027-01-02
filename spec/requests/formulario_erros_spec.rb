@@ -64,7 +64,7 @@ RSpec.describe "Formulários: erros e proteções", type: :request do
 
   describe "Página de estilo" do
     it "mostra o resumo de erros de exemplo sem roubar o foco da página" do
-      get estilo_path
+      get admin_estilo_path
 
       resumo = pagina.at_css("[data-resumo-erros]")
       expect(resumo).to be_present
