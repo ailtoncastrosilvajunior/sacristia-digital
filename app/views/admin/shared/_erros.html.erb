@@ -1,5 +1,6 @@
+<%# Erros de gravação no topo do formulário. Uso: render "admin/shared/erros", record: @x %>
 <% if record.errors.any? %>
-  <div class="rounded-lg bg-red-50 p-4 text-red-800 text-sm">
+  <div class="rounded-xl bg-rose-50 ring-1 ring-rose-200 p-4 text-sm text-rose-800" role="alert">
     <ul class="list-disc list-inside">
       <% record.errors.full_messages.each do |msg| %>
         <li><%= msg %></li>

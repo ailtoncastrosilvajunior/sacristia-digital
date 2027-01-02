@@ -1,0 +1,11 @@
+<%# Cabeçalho de página: título, subtítulo e, opcionalmente, a ação primária (bloco).
+    Uso: render layout: "shared/ui/page_header", locals: { titulo: "Pessoas", subtitulo: "..." } do, com o botão primário dentro do bloco. %>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= titulo %></h1>
+    <% if local_assigns[:subtitulo].present? %>
+      <p class="text-sm text-slate-500 mt-0.5"><%= subtitulo %></p>
+    <% end %>
+  </div>
+  <%= yield if block_given? %>
+</div>

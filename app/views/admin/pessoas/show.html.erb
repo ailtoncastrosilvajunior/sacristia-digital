@@ -1,11 +1,10 @@
 <% content_for :title, @pessoa.nome %>
 <% ativas, encerradas = @participacoes.partition { |p| p.fim.nil? } %>
 <% editar_path = @pessoa.ministro ? edit_admin_ministro_path(@pessoa.ministro) : edit_admin_pessoa_path(@pessoa) %>
-<% cartao = "rounded-2xl border border-slate-200/90 bg-white shadow-sm" %>
-<% botao = "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer" %>
+<% cartao = ui(:cartao) %>
 
 <div class="space-y-4 sm:space-y-5 max-w-5xl">
-  <%= link_to "← Pessoas", admin_pessoas_path, class: "inline-block text-sm font-medium text-slate-500 hover:text-slate-800" %>
+  <%= ui_voltar "Pessoas", admin_pessoas_path %>
 
   <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
     <%= avatar_pessoa(@pessoa, tamanho: "w-16 h-16 text-xl") %>
@@ -15,20 +14,17 @@
         <p class="text-sm text-slate-500"><%= @pessoa.nome_completo %></p>
       <% end %>
       <div class="mt-2 flex flex-wrap items-center gap-1.5">
-        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 <%= @pessoa.ativo? ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-50 text-slate-500 ring-slate-200' %>">
-          <span class="w-1.5 h-1.5 rounded-full <%= @pessoa.ativo? ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
-          <%= @pessoa.ativo? ? "Ativo" : "Inativo" %>
-        </span>
+        <%= ui_pilula (@pessoa.ativo? ? "Ativo" : "Inativo"), tom: (@pessoa.ativo? ? :verde : :cinza), bolinha: true %>
         <%= render "grupos", pessoa: @pessoa %>
       </div>
     </div>
     <div class="flex flex-wrap gap-2">
       <% if @pessoa.ministro %>
-        <%= link_to "Ver ministro", admin_ministro_path(@pessoa.ministro), class: botao %>
+        <%= ui_botao "Ver ministro", admin_ministro_path(@pessoa.ministro), variante: :secundario %>
       <% end %>
-      <%= link_to "Editar", editar_path, class: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors" %>
+      <%= ui_botao "Editar", editar_path %>
       <% if @pessoa.removivel? %>
-        <%= button_to "Excluir", admin_pessoa_path(@pessoa), method: :delete, class: "#{botao} text-rose-700",
+        <%= ui_botao "Excluir", admin_pessoa_path(@pessoa), variante: :perigo, method: :delete,
               form: { data: { turbo_confirm: "Excluir esta pessoa e seu histórico de grupos?" } } %>
       <% end %>
     </div>
@@ -36,7 +32,7 @@
 
   <div class="grid gap-4 sm:gap-5 lg:grid-cols-2 items-start">
     <section class="<%= cartao %> p-5 sm:p-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-4">Dados</h2>
+      <%= ui_rotulo_secao "Dados" %>
       <dl class="space-y-4 text-sm">
         <div>
           <dt class="text-xs text-slate-500">Telefone</dt>
@@ -69,7 +65,7 @@
     </section>
 
     <section class="<%= cartao %> p-5 sm:p-6">
-      <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Participação em grupos</h2>
+      <%= ui_rotulo_secao "Participação em grupos", classe: "mb-2" %>
       <% if @participacoes.empty? %>
         <p class="py-6 text-center text-sm text-slate-500">Ainda não participa de nenhum grupo.</p>
       <% end %>
@@ -83,9 +79,7 @@
                   Desde <%= l p.inicio, format: "%d/%m/%Y" %><%= " até #{l p.fim, format: '%d/%m/%Y'}" if p.fim %>
                 </span>
               </span>
-              <span class="rounded-full px-2.5 py-0.5 text-xs font-medium <%= p.coordenador? ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600' %>">
-                <%= p.fim ? "Encerrada" : p.papel.capitalize %>
-              </span>
+              <%= ui_pilula (p.fim ? "Encerrada" : p.papel.capitalize), tom: (p.coordenador? ? :ambar : :cinza) %>
             <% end %>
           </li>
         <% end %>

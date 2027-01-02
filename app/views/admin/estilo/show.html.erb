@@ -1,0 +1,108 @@
+<% content_for :title, "Guia de estilo" %>
+<% secao = ->(titulo) { tag.h2(titulo, class: "#{ui(:rotulo_secao)} mb-3") } %>
+<% exemplo = "#{ui(:cartao)} p-5 sm:p-6" %>
+
+<div class="space-y-6 sm:space-y-8 max-w-5xl">
+  <%= render layout: "shared/ui/page_header", locals: { titulo: "Guia de estilo", subtitulo: "Componentes do Átrio. Regras e motivos em docs/atrio/DESIGN.md" } do %>
+    <%= ui_botao "+ Ação principal", "#" %>
+  <% end %>
+
+  <section>
+    <%= secao.call("Botões") %>
+    <div class="<%= exemplo %> flex flex-wrap items-center gap-3">
+      <%= ui_botao "Primário", "#" %>
+      <%= ui_botao "Secundário", "#", variante: :secundario %>
+      <%= ui_botao "Perigo", "#", variante: :perigo %>
+      <%= ui_botao "Ação de linha", "#", variante: :acao %>
+      <%= ui_botao "Remover", "#", variante: :acao_perigo %>
+    </div>
+    <p class="<%= ui(:ajuda) %>">Uma ação primária por tela. Ação que muda dados usa <code>ui_botao ..., method:</code> (botão de formulário), nunca link.</p>
+  </section>
+
+  <section>
+    <%= secao.call("Cores semânticas e pílulas") %>
+    <div class="<%= exemplo %> flex flex-wrap items-center gap-2">
+      <%= ui_pilula "Ativo", tom: :verde, bolinha: true %>
+      <%= ui_pilula "★ Coordenador", tom: :ambar %>
+      <%= ui_pilula "Sem coordenador", tom: :rosa %>
+      <%= ui_pilula "Informação", tom: :azul %>
+      <%= ui_pilula "Inativo", tom: :cinza, bolinha: true %>
+      <span class="ml-2"><%= ui_status(true) %></span>
+      <%= ui_status(false) %>
+    </div>
+    <p class="<%= ui(:ajuda) %>">Verde = ativo/sucesso · âmbar = coordenação/atenção · rosa = pendência/perigo · cinza = neutro/inativo · azul = informação.</p>
+  </section>
+
+  <section>
+    <%= secao.call("Cabeçalho e cartões de resumo que filtram") %>
+    <div class="<%= exemplo %> space-y-4">
+      <%= render layout: "shared/ui/page_header", locals: { titulo: "Pessoas", subtitulo: "Descrição curta do que a tela faz" } do %>
+        <%= ui_botao "+ Nova pessoa", "#" %>
+      <% end %>
+      <%= render "shared/ui/stat_cards", cartoes: [
+        { rotulo: "Total", valor: 128, caminho: "#", ativo: true, tom: :neutro },
+        { rotulo: "Ativas", valor: 120, caminho: "#", ativo: false, tom: :verde },
+        { rotulo: "Coordenadores", valor: 9, caminho: "#", ativo: false, tom: :ambar },
+        { rotulo: "Sem telefone", valor: 4, caminho: "#", ativo: false, tom: :rosa }
+      ] %>
+    </div>
+  </section>
+
+  <section>
+    <%= secao.call("Formulário") %>
+    <div class="<%= exemplo %> max-w-2xl space-y-5">
+      <% modelo = Pessoa.new(nome: "Maria da Silva") %>
+      <%= form_with model: modelo, url: "#", method: :get, html: { class: "space-y-5" } do |f| %>
+        <%= ui_campo f, :text_field, :nome, "Nome", required: true, ajuda: "Texto de ajuda sob o campo." %>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <%= ui_campo f, :telephone_field, :telefone, "Telefone", placeholder: "(00) 00000-0000" %>
+          <%= ui_campo_select f, :sexo, "Sexo", Ministro::SEXOS, { include_blank: "Não informado" } %>
+        </div>
+        <%= ui_campo f, :text_area, :observacoes, "Observações", rows: 2 %>
+        <%= ui_campo_caixa f, :ativo, "Ativo" %>
+        <%= ui_form_acoes f, "#" %>
+      <% end %>
+      <%= render "admin/shared/erros", record: Pessoa.new.tap(&:valid?) %>
+    </div>
+  </section>
+
+  <section>
+    <%= secao.call("Lista de entidades (avatar, status, vazio)") %>
+    <div class="<%= ui(:cartao_lista) %>">
+      <div class="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_6rem] gap-4 border-b border-slate-100 bg-slate-50/80 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <span>Nome</span><span>Grupos</span><span>Status</span>
+      </div>
+      <ul class="divide-y divide-slate-100">
+        <% [["Ana Beatriz Lima", true, "Oração"], ["João Pedro Souza", true, "MESC"], ["Carlos Eduardo", false, nil]].each do |nome, ativo, grupo| %>
+          <% pessoa = Pessoa.new(nome: nome) %>
+          <li class="px-4 sm:px-5 py-3 hover:bg-sky-50/40 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_6rem] md:items-center md:gap-4 <%= 'opacity-60' unless ativo %>">
+            <span class="flex items-center gap-3 min-w-0">
+              <%= avatar_pessoa(pessoa) %>
+              <span class="min-w-0">
+                <span class="block truncate font-medium text-slate-900"><%= nome %></span>
+                <span class="block truncate text-xs text-slate-500">exemplo@email.com</span>
+              </span>
+            </span>
+            <div class="mt-2 md:mt-0"><%= grupo ? ui_pilula(grupo, tom: :cinza) : tag.span("—", class: "text-slate-400") %></div>
+            <div class="mt-2 md:mt-0"><%= ui_status(ativo) %></div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+    <div class="<%= ui(:cartao) %> mt-3"><%= ui_lista_vazia "Nenhum espaço encontrado.", dica: "Cadastre o primeiro espaço para começar." %></div>
+  </section>
+
+  <section>
+    <%= secao.call("Detalhe: aviso e seção") %>
+    <div class="grid gap-4 sm:gap-5 lg:grid-cols-2 items-start">
+      <div class="<%= exemplo %>">
+        <%= ui_rotulo_secao "Dados" %>
+        <dl class="space-y-4 text-sm">
+          <div><dt class="text-xs text-slate-500">Telefone</dt><dd class="mt-0.5 text-slate-800">(11) 99999-9999</dd></div>
+          <div><dt class="text-xs text-slate-500">E-mail</dt><dd class="mt-0.5 text-slate-400">Não informado</dd></div>
+        </dl>
+      </div>
+      <p class="<%= ui(:aviso) %>">Aviso informativo: use para explicar uma regra que o usuário não vê na tela.</p>
+    </div>
+  </section>
+</div>

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       member { patch :resetar_senha }
     end
     resources :ministros
+    get "estilo", to: "estilo#show", as: :estilo
     resources :pessoas
     resources :grupos do
       resources :participacoes, only: %i[create update destroy]
