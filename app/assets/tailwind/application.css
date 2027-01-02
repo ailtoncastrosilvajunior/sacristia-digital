@@ -18,6 +18,19 @@
   }
 }
 
+/* Foco visível e único em links, botões e demais elementos focáveis (campos usam o anel da classe ui(:campo)).
+   Fica em @layer base: qualquer utilitário (focus:outline-none, focus-visible:outline-*) ainda sobrepõe. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+}
+
 /* Lista atualizada pela busca/filtros (turbo-frame): esmaece enquanto carrega, sem bloquear a tela */
 turbo-frame[busy] {
   opacity: 0.55;

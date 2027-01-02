@@ -14,6 +14,7 @@ RSpec.describe UiHelper, type: :helper do
     it "gera link por padrão, na variante primária" do
       html = helper.ui_botao("+ Novo", "/destino")
       expect(html).to include('<a ', 'href="/destino"', "bg-slate-900", "+ Novo")
+      expect(html).to include("min-h-11") # alvo de toque de 44px
     end
 
     it "gera botão de formulário quando há method" do
@@ -45,7 +46,7 @@ RSpec.describe UiHelper, type: :helper do
   describe "#ui_status" do
     it "mostra ativo e inativo com texto, não só cor" do
       expect(helper.ui_status(true)).to include("Ativo", "text-emerald-700")
-      expect(helper.ui_status(false)).to include("Inativo", "text-slate-400")
+      expect(helper.ui_status(false)).to include("Inativo", "text-slate-500")
     end
   end
 
@@ -62,6 +63,8 @@ RSpec.describe UiHelper, type: :helper do
     it "gera rótulo e campo com as classes do guia" do
       html = helper.ui_campo(form, :text_field, :nome, "Nome", required: true, ajuda: "Dica")
       expect(html).to include('for="pessoa_nome"', ">Nome<", "rounded-xl", "required", "Dica")
+      expect(html).to include("focus:ring-sky-600", "text-base") # foco visível; 16px no celular (sem zoom no iPhone)
+      expect(html).not_to include("ring-sky-500/20")
     end
 
     it "recusa tipo de campo desconhecido" do

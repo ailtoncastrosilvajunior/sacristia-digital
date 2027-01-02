@@ -5,16 +5,16 @@
 # Este arquivo está no @source do Tailwind, então as classes abaixo são geradas no CSS.
 module UiHelper
   CLASSES = {
-    botao_primario: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors cursor-pointer",
-    botao_secundario: "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer",
-    botao_perigo: "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 shadow-sm hover:bg-rose-50 transition-colors cursor-pointer",
+    botao_primario: "inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors cursor-pointer",
+    botao_secundario: "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer",
+    botao_perigo: "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm hover:bg-rose-50 transition-colors cursor-pointer",
     botao_acao: "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer",
     botao_acao_perigo: "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer",
-    voltar: "inline-block text-sm font-medium text-slate-500 hover:text-slate-800",
-    campo: "w-full rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500",
+    voltar: "inline-flex min-h-11 items-center text-sm font-medium text-slate-500 hover:text-slate-800",
+    campo: "w-full rounded-xl border border-slate-300 bg-white text-base text-slate-900 sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600",
     rotulo: "block text-sm font-medium text-slate-700 mb-1",
     ajuda: "mt-1 text-xs text-slate-500",
-    caixa_selecao: "rounded border-slate-300 text-slate-700",
+    caixa_selecao: "h-5 w-5 rounded border-slate-300 text-slate-700",
     cartao: "rounded-2xl border border-slate-200/90 bg-white shadow-sm",
     cartao_lista: "rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5 ring-1 ring-slate-100 overflow-hidden",
     rotulo_secao: "text-[11px] font-bold uppercase tracking-wider text-slate-500",
@@ -65,8 +65,8 @@ module UiHelper
 
   # Estado de cadastro: bolinha + texto, sem pílula (usado em linhas de lista).
   def ui_status(ativo, ativo_texto: "Ativo", inativo_texto: "Inativo")
-    tag.span(class: "inline-flex items-center gap-1.5 text-xs font-medium #{ativo ? 'text-emerald-700' : 'text-slate-400'}") do
-      tag.span(class: "w-2 h-2 rounded-full #{ativo ? 'bg-emerald-500' : 'bg-slate-300'}") + (ativo ? ativo_texto : inativo_texto)
+    tag.span(class: "inline-flex items-center gap-1.5 text-xs font-medium #{ativo ? 'text-emerald-700' : 'text-slate-500'}") do
+      tag.span(class: "w-2 h-2 rounded-full #{ativo ? 'bg-emerald-500' : 'bg-slate-400'}") + (ativo ? ativo_texto : inativo_texto)
     end
   end
 
@@ -74,7 +74,7 @@ module UiHelper
   def ui_lista_vazia(texto, dica: nil)
     tag.div(class: "px-6 py-14 text-center") do
       parte = tag.p(texto, class: "text-sm text-slate-500")
-      parte += tag.p(dica, class: "mt-1 text-xs text-slate-400") if dica
+      parte += tag.p(dica, class: "mt-1 text-xs text-slate-500") if dica
       parte
     end
   end
@@ -104,7 +104,7 @@ module UiHelper
   end
 
   def ui_campo_caixa(form, campo, texto)
-    tag.div(class: "flex items-center gap-2") do
+    tag.div(class: "flex min-h-11 items-center gap-2") do
       form.check_box(campo, class: ui(:caixa_selecao)) + form.label(campo, texto, class: "text-sm text-slate-700")
     end
   end

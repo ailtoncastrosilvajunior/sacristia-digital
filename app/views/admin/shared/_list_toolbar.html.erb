@@ -13,12 +13,12 @@
         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
         <%= search_field_tag :q, params[:q], placeholder: local_assigns[:placeholder] || "Buscar...", autocomplete: "off",
               aria: { label: local_assigns[:rotulo_busca] || "Buscar" },
-              class: "w-full min-h-11 pl-9 pr-3 py-2 text-base sm:text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600",
+              class: "w-full min-h-11 pl-9 pr-3 py-2 text-base sm:text-sm rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600",
               data: { action: "input->search#submit" } %>
       </div>
       <button type="button" data-action="click->drawer#open" data-drawer-target="trigger"
               aria-expanded="false" aria-controls="<%= painel_id %>" aria-haspopup="dialog"
-              class="inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+              class="<%= ui(:botao_secundario) %> gap-2 px-3">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
         Filtros
         <span data-search-target="badge" class="hidden inline-flex items-center justify-center min-w-5 h-5 px-1 text-xs rounded-full bg-slate-900 text-white"></span>
@@ -38,8 +38,8 @@
         <%= yield %>
       </div>
       <div class="flex items-center gap-2 px-4 py-4 border-t border-slate-200">
-        <%= link_to "Limpar", url_for(action: :index), class: "flex-1 min-h-11 inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50", data: { turbo_frame: "_top" } %>
-        <button type="submit" class="flex-1 min-h-11 px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 hover:bg-slate-700 text-white">Aplicar</button>
+        <%= ui_botao "Limpar", url_for(action: :index), variante: :secundario, class: "flex-1", data: { turbo_frame: "_top" } %>
+        <button type="submit" class="<%= ui(:botao_primario) %> flex-1">Aplicar</button>
       </div>
     </div>
   <% end %>

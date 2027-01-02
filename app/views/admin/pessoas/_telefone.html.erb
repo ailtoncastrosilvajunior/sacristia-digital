@@ -9,7 +9,7 @@
     <span class="tabular-nums text-slate-700"><%= telefone_formatado(pessoa) %></span>
   <% end %>
 <% elsif pessoa.ministro %>
-  <%= link_to "+ Adicionar", edit_admin_ministro_path(pessoa.ministro), class: "text-xs font-medium text-slate-400 hover:text-sky-700" %>
+  <%= link_to "+ Adicionar", edit_admin_ministro_path(pessoa.ministro), class: "inline-block py-2 -my-2 text-xs font-medium text-slate-600 hover:text-sky-700" %>
 <% else %>
-  <%= link_to "+ Adicionar", edit_admin_pessoa_path(pessoa), class: "text-xs font-medium text-slate-400 hover:text-sky-700" %>
+  <%= link_to "+ Adicionar", edit_admin_pessoa_path(pessoa), class: "inline-block py-2 -my-2 text-xs font-medium text-slate-600 hover:text-sky-700" %>
 <% end %>

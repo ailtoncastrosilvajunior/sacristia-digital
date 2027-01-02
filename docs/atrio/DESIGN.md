@@ -15,10 +15,10 @@ Família principal: **`slate`** (neutros) + **`sky`** (ação e foco). A famíli
 | Fundo da página | `bg-stone-50` |
 | Cartão | `bg-white` com borda `border-slate-200/90` |
 | Texto principal | `text-slate-900` (títulos) · `text-slate-800` (corpo) |
-| Texto secundário | `text-slate-500` · apoio/placeholder `text-slate-400` |
+| Texto secundário | `text-slate-500` (é o mínimo sobre branco: `slate-400` não atinge 4,5:1 e não serve para texto, só para ícones e bolinhas decorativas) |
 | Rótulo de seção | `text-[11px] font-bold uppercase tracking-wider text-slate-500` |
 | Ação primária | `bg-slate-900` (hover `bg-slate-700`) |
-| Foco / seleção / link ativo | `sky-500` (anel `ring-sky-500/20`), texto de link em hover `text-sky-800` |
+| Foco / seleção / link ativo | `sky-600` sólido: campos com `focus:ring-2 focus:ring-sky-600`; links, botões e cartões com contorno de 2px (regra global em `application.css`). Nunca `ring-*/20`: some na tela. Texto de link em hover `text-sky-800` |
 | Hover de linha | `hover:bg-sky-50/40` |
 | Menu lateral | fundo `bg-slate-900`, item ativo `bg-sky-600 text-white` |
 
@@ -51,7 +51,7 @@ Não usar `font-bold` em títulos de página (o padrão é `semibold`).
 
 ### 1.3 Forma, espaço e sombra
 - **Cartão:** `rounded-2xl border border-slate-200/90 bg-white shadow-sm`. Lista grande: `shadow-md shadow-slate-900/5 ring-1 ring-slate-100 overflow-hidden`.
-- **Botões e campos:** `rounded-xl`. Ação pequena dentro de linha: `rounded-lg`.
+- **Botões e campos:** `rounded-xl`, com **44 px de altura mínima** (`min-h-11`) para funcionar com o dedo. Ação pequena dentro de linha: `rounded-lg`.
 - **Pílula/etiqueta:** `rounded-full`.
 - **Espaçamento vertical entre blocos da página:** `space-y-4 sm:space-y-5`. Padding de cartão: `p-5 sm:p-6` (detalhe) ou `px-4 sm:px-5 py-3` (linha de lista).
 - Largura máxima: telas de detalhe e formulário `max-w-5xl`; listas ocupam a largura toda.
@@ -82,11 +82,11 @@ Código: `app/helpers/ui_helper.rb` e `app/views/shared/ui/`. Mudou o visual? Mu
 
 | Tipo | Quando | Classes |
 |---|---|---|
-| **Primário** | uma ação principal por tela ("+ Novo", "Salvar", "Editar") | `rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors cursor-pointer` |
-| **Secundário** | ações alternativas ("Cancelar", "Ver ministro") | `rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer` |
-| **Perigo** | excluir, encerrar: secundário com `text-rose-700` | secundário + `text-rose-700` |
+| **Primário** | uma ação principal por tela ("+ Novo", "Salvar", "Editar") | `inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-colors cursor-pointer` |
+| **Secundário** | ações alternativas ("Cancelar", "Ver ministro") | `inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors cursor-pointer` |
+| **Perigo** | excluir, encerrar: secundário com texto `rose-700` (variante própria, sem outra cor de texto na mesma classe) | `ui_botao ..., variante: :perigo` |
 | **Ação de linha** | dentro de uma linha de lista | `rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer` |
-| **Voltar** | link no topo do detalhe | `inline-block text-sm font-medium text-slate-500 hover:text-slate-800` com texto "← Lista" |
+| **Voltar** | link no topo do detalhe | `inline-flex min-h-11 items-center text-sm font-medium text-slate-500 hover:text-slate-800` com texto "← Lista" |
 
 - Texto do botão primário de criação: `+ Nova pessoa`, `+ Novo grupo` (artigo concorda com o substantivo).
 - **Sempre uma ação primária por tela.** Ações destrutivas nunca são primárias e sempre pedem confirmação (2.10).
@@ -96,10 +96,11 @@ Código: `app/helpers/ui_helper.rb` e `app/views/shared/ui/`. Mudou o visual? Mu
 Receita única:
 
 ```
-w-full rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500
+w-full rounded-xl border border-slate-300 bg-white text-base text-slate-900 sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600 focus:border-sky-600
 ```
 
 - Altura e padding vêm do CSS base (`min-height 2.75rem`), não repita na classe.
+- Letra `text-base` no celular (16 px): abaixo disso o iPhone dá zoom ao tocar no campo. Caixa de seleção com 20 px e linha de 44 px.
 - **Rótulo** acima: `block text-sm font-medium text-slate-700 mb-1`. Campo obrigatório leva `required`.
 - Grupos de campos: `grid gap-5 sm:grid-cols-2`; datas em 3 colunas `grid-cols-3 gap-3`.
 - Caixa de seleção: `rounded border-slate-300 text-slate-700` com o rótulo ao lado (`flex items-center gap-2`).
@@ -134,7 +135,7 @@ inativo: border-slate-200 hover:border-slate-300 hover:bg-slate-50
 Rótulo em maiúsculas pequenas, valor `text-2xl tabular-nums` na cor semântica (1.1). Use 3 ou 4 cartões; o primeiro é sempre o total sem filtro. `aria-current="true"` no ativo.
 
 ### 2.5 Busca e filtros
-- Parcial `admin/shared/list_toolbar`: campo de busca com busca ao digitar + botão **Filtros** que abre painel pela direita (largura `sm:w-96`) com **Limpar** e **Aplicar**; o selo mostra quantos filtros estão ativos.
+- Parcial `admin/shared/list_toolbar` (passe `rotulo_busca: "Buscar pessoas"`, que vira o nome do campo para leitor de tela): campo de busca com busca ao digitar + botão **Filtros** que abre painel pela direita (largura `sm:w-96`) com **Limpar** e **Aplicar**; o selo mostra quantos filtros estão ativos.
 - Cada filtro é `filtro_select :campo, "Rótulo", [[texto, valor]]`, com "Todos" automático.
 - A lista fica dentro de `turbo_frame_tag "lista", target: "_top"`: filtrar e paginar não recarregam a página e o endereço acompanha (`turbo_action: "advance"`).
 - Filtros que também existem como cartão-resumo devem usar o mesmo nome de parâmetro.
@@ -145,9 +146,9 @@ Contêiner: cartão de lista (1.3) com `<ul class="divide-y divide-slate-100">`.
 - **Linha:** `px-4 sm:px-5 py-3 hover:bg-sky-50/40 transition-colors`; no `md` vira grade com as mesmas colunas do cabeçalho. No celular as colunas empilham, recuadas sob o nome (`pl-13 md:pl-0`).
 - **Identidade:** avatar (`avatar_pessoa`) + nome `font-medium text-slate-900 truncate` + linha de apoio `text-xs text-slate-500`. O nome inteiro é o link.
 - **Status:** bolinha `w-2 h-2 rounded-full` + texto `text-xs font-medium` (verde ativo, cinza inativo).
-- **Inativo** fica esmaecido (`opacity-60`) ou com pílula "Inativo".
+- **Inativo** aparece com pílula ou status em texto ("Inativo"). Não use `opacity-*` para esmaecer texto: reduz o contraste abaixo do mínimo.
 - **Vazio:** `px-6 py-14 text-center text-sm text-slate-500` com "Nenhum(a) X encontrado(a)." Se a lista está vazia por não haver nada cadastrado (e não por filtro), acrescentar uma frase com o próximo passo.
-- **Paginação:** abaixo, centralizada (`flex justify-center mt-6`), só se houver mais de uma página.
+- **Paginação:** abaixo, centralizada (`flex justify-center mt-6`), só se houver mais de uma página. Parcial `kaminari`: página atual `bg-slate-900`, alvos de 44 px, tudo em `slate`.
 
 ### 2.7 Lista em cartões (grupos)
 Quando cada item tem descrição, números ou membros: `grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3`. Cartão inteiro clicável (`group`, `hover:border-sky-300 hover:shadow-md transition-all`), título `group-hover:text-sky-800`, rodapé com borda superior `border-t border-slate-100 pt-3 text-xs`. Pilha de avatares `flex -space-x-2` com `ring-2 ring-white`, máximo 5.
@@ -161,9 +162,9 @@ Use **tabela** só para dados numéricos ou com muitas colunas (financeiro, rela
 ### 2.9 Tela de detalhe
 1. Link "← Lista".
 2. **Cartão de identidade:** avatar grande (se pessoa) + título + subtítulo + pílulas de status + ações à direita (secundárias, primário "Editar", perigo "Excluir"). `flex flex-col sm:flex-row sm:items-center gap-4`.
-3. **Seções em cartões**, em duas colunas no desktop (`grid gap-4 sm:gap-5 lg:grid-cols-2 items-start`); cada uma com rótulo de seção (1.1) e `<dl>` com `dt text-xs text-slate-500` / `dd text-slate-800`. Dado ausente: `text-slate-400` "Não informado".
+3. **Seções em cartões**, em duas colunas no desktop (`grid gap-4 sm:gap-5 lg:grid-cols-2 items-start`); cada uma com rótulo de seção (1.1) e `<dl>` com `dt text-xs text-slate-500` / `dd text-slate-800`. Dado ausente: `text-slate-500` "Não informado".
 4. **Aviso informativo** (ex.: grupo mantido pelo sistema): `rounded-2xl bg-sky-50 ring-1 ring-sky-100 px-5 py-4 text-sm text-sky-900`.
-5. **Histórico:** itens encerrados ficam ao fim da lista com `opacity-60` e a data final.
+5. **Histórico:** itens encerrados ficam ao fim da lista, com o nome em `text-slate-600`, a pílula "Encerrada" e a data final (sem `opacity-*`).
 
 **Bloco de erros de gravação** (parcial `admin/shared/erros`): `rounded-lg bg-red-50 p-4 text-red-800 text-sm` com lista. Aparece no topo do formulário.
 
