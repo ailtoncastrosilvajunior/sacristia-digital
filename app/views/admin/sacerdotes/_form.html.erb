@@ -1,0 +1,20 @@
+<%= form_with model: [:admin, sacerdote], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
+  <%= render "admin/shared/return_to_hidden", return_to: retorno_atual %>
+  <%= render "admin/shared/erros", record: sacerdote %>
+  <%= ui_legenda_obrigatorio %>
+
+  <%= ui_campo f, :text_field, :nome, "Nome", required: true, ajuda: "Como aparece nas escalas e nos recibos. Ex.: Pe. João" %>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= ui_campo f, :email_field, :email, "E-mail", autocomplete: "off",
+          ajuda: (sacerdote.user.present? ? "Este sacerdote tem acesso ao sistema com este e-mail." : nil) %>
+    <%= ui_campo f, :telephone_field, :telefone, "Telefone", ajuda: "Com DDD. Ex.: (85) 99999-1234", autocomplete: "off" %>
+  </div>
+  <%= ui_campo_select f, :forma_esportula, "Forma de espórtula",
+        Sacerdote::FORMAS_ESPORTULA.map { |forma| [forma == "por_missa" ? "Por missa" : "Por período", forma] }, {}, {},
+        ajuda: "Por missa: a espórtula é paga na hora, a cada celebração. Por período: o valor é acumulado no mês." %>
+  <%= ui_campo f, :number_field, :valor_esportula_padrao, "Valor da espórtula padrão (R$)", step: 0.01, min: 0,
+        inputmode: "decimal", ajuda: "Valor sugerido ao lançar uma celebração deste sacerdote." %>
+  <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar o sacerdote. O cadastro e o histórico de espórtulas são mantidos." %>
+  <%= ui_form_acoes f, sacerdote.persisted? ? registro_com_retorno_path(sacerdote) : lista_path,
+        salvar: (sacerdote.persisted? ? "Salvar" : "Cadastrar") %>
+<% end %>

@@ -2,6 +2,8 @@
 
 module Admin
   class SacerdotesController < Admin::BaseController
+    include Admin::RetornoParaLista
+
     before_action :set_sacerdote, only: [:show, :edit, :update, :destroy]
 
     def index
@@ -12,6 +14,10 @@ module Admin
     end
 
     def show
+      registros = @sacerdote.registro_esportulas
+      @celebracoes = @sacerdote.evento_escalas.count
+      @esportulas_total, @total_recebido = registros.pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(valor), 0)"))
+      @ultimas_esportulas = registros.order(data: :desc).limit(10).to_a
     end
 
     def new
@@ -21,7 +27,7 @@ module Admin
     def create
       @sacerdote = Sacerdote.new(sacerdote_params)
       if @sacerdote.save
-        redirect_to admin_sacerdote_path(@sacerdote), notice: "Sacerdote cadastrado com sucesso."
+        redirect_to registro_com_retorno_path(@sacerdote), notice: "Sacerdote cadastrado com sucesso."
       else
         render :new, status: :unprocessable_entity
       end
@@ -32,7 +38,7 @@ module Admin
 
     def update
       if @sacerdote.update(sacerdote_params)
-        redirect_to admin_sacerdote_path(@sacerdote), notice: "Sacerdote atualizado com sucesso."
+        redirect_to registro_com_retorno_path(@sacerdote), notice: "Sacerdote atualizado com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
@@ -40,10 +46,12 @@ module Admin
 
     def destroy
       @sacerdote.destroy
-      redirect_to admin_sacerdotes_path, notice: "Sacerdote removido com sucesso."
+      redirect_to lista_path, notice: "Sacerdote removido com sucesso."
     end
 
     private
+
+    def lista_base_path = admin_sacerdotes_path
 
     def set_sacerdote
       @sacerdote = find_scoped!(Sacerdote, params[:id])
