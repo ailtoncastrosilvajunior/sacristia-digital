@@ -20,7 +20,7 @@ module Admin
         scope = scope.where(id: Participacao.ativas.where(grupo_id: params[:grupo_id]).select(:pessoa_id))
       end
       @grupos = scoped(Grupo).ordenados_por_nome
-      @pessoas = scope.ordenadas_por_nome.preload(participacoes: :grupo).page(params[:page])
+      @pessoas = scope.ordenadas_por_nome.preload(:ministro, participacoes: :grupo).page(params[:page])
     end
 
     def show
