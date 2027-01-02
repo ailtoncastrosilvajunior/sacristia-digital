@@ -34,6 +34,33 @@ RSpec.describe "Pessoas: consultas da listagem", type: :request do
     end
   end
 
+  def cartoes_de_resumo
+    get admin_pessoas_path
+    Nokogiri::HTML(response.body).css("div.grid-cols-2 > a").to_h do |cartao|
+      rotulo, valor = cartao.css("span.block").map { |el| el.text.strip }
+      [rotulo, valor.to_i]
+    end
+  end
+
+  it "mostra nos cartões de resumo os mesmos números das contagens separadas" do
+    antes = cartoes_de_resumo # já existe a pessoa do usuário admin
+
+    grupo = Grupo.create!(nome: "Grupo resumo", instituicao: inst)
+    coord = Pessoa.create!(nome: "Coord", telefone: "(85) 99999-1234", instituicao: inst)
+    Pessoa.create!(nome: "Inativa sem fone", ativo: false, instituicao: inst)
+    membro = Pessoa.create!(nome: "Membro sem fone", instituicao: inst)
+    grupo.participacoes.create!(pessoa: coord, papel: "coordenador", inicio: Date.current)
+    grupo.participacoes.create!(pessoa: membro, papel: "membro", inicio: Date.current)
+
+    depois = cartoes_de_resumo
+
+    expect(depois.keys).to eq(["Pessoas", "Ativas", "Coordenadores", "Sem telefone"])
+    expect(depois["Pessoas"] - antes["Pessoas"]).to eq(3)
+    expect(depois["Ativas"] - antes["Ativas"]).to eq(2)
+    expect(depois["Coordenadores"] - antes["Coordenadores"]).to eq(1)
+    expect(depois["Sem telefone"] - antes["Sem telefone"]).to eq(2)
+  end
+
   it "faz o mesmo número de consultas com 2 ou 8 pessoas na página" do
     criar_pessoas(2)
     com_poucas = consultas_ao_listar

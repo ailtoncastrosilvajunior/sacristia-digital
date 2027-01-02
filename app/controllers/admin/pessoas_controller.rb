@@ -9,8 +9,7 @@ module Admin
       base = scoped(Pessoa)
       sem_telefone = base.where(telefone_normalizado: nil)
       coordenadores = base.where(id: Participacao.ativas.where(papel: "coordenador").select(:pessoa_id))
-      @resumo = { total: base.count, ativas: base.ativas.count,
-                  coordenadores: coordenadores.count, sem_telefone: sem_telefone.count }
+      @resumo = resumo_de(base, coordenadores)
 
       scope = busca_em(base, %w[nome nome_completo email telefone])
       scope = scope.where(ativo: params[:status] == "ativo") if %w[ativo inativo].include?(params[:status])
@@ -60,6 +59,18 @@ module Admin
     end
 
     private
+
+    # Os 4 números dos cartões de resumo numa única consulta (antes eram 4 COUNTs separados).
+    # COUNT(CASE …) em vez de COUNT(*) FILTER: o PostgreSQL do servidor é o 9.3, que não tem FILTER (9.4+).
+    def resumo_de(base, coordenadores)
+      total, ativas, coordenadores_n, sem_telefone = base.pick(
+        Arel.sql("COUNT(*)"),
+        Arel.sql("COUNT(CASE WHEN pessoas.ativo THEN 1 END)"),
+        Arel.sql("COUNT(CASE WHEN pessoas.id IN (#{coordenadores.select(:id).to_sql}) THEN 1 END)"),
+        Arel.sql("COUNT(CASE WHEN pessoas.telefone_normalizado IS NULL THEN 1 END)")
+      )
+      { total: total, ativas: ativas, coordenadores: coordenadores_n, sem_telefone: sem_telefone }
+    end
 
     def set_pessoa
       @pessoa = find_scoped!(Pessoa, params[:id])
