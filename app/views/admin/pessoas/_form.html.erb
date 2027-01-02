@@ -23,6 +23,6 @@
   <% end %>
   <%= ui_campo f, :text_area, :observacoes, "Observações", rows: 3 %>
   <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar a pessoa. O cadastro e o histórico são mantidos." %>
-  <%= ui_form_acoes f, pessoa.persisted? ? pessoa_com_retorno_path(pessoa) : lista_pessoas_path,
+  <%= ui_form_acoes f, pessoa.persisted? ? registro_com_retorno_path(pessoa) : lista_path,
         salvar: (@duplicadas.present? ? "Cadastrar mesmo assim" : "Salvar") %>
 <% end %>

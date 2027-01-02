@@ -1,0 +1,20 @@
+<%= form_with model: [:admin, ministro], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
+  <%= render "admin/shared/return_to_hidden", return_to: retorno_atual %>
+  <%= render "admin/shared/erros", record: ministro %>
+  <%= ui_legenda_obrigatorio %>
+
+  <%= ui_campo f, :text_field, :nome_completo, "Nome completo", ajuda: "Usado em recibos e documentos." %>
+  <%= ui_campo f, :text_field, :nome, "Nome curto (usado nas escalas)", required: true,
+        ajuda: "Como o ministro é conhecido(a). Ex.: Dona Lurdes" %>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= ui_campo f, :email_field, :email, "E-mail", autocomplete: "off",
+          ajuda: (ministro.user.present? ? "Este ministro já tem acesso ao sistema: alterar o e-mail também altera o e-mail de login." : nil) %>
+    <%= ui_campo f, :telephone_field, :telefone, "Telefone", ajuda: "Com DDD. Ex.: (85) 99999-1234", autocomplete: "off" %>
+  </div>
+  <%= ui_campo_select f, :sexo, "Sexo", Ministro::SEXOS, { include_blank: "Selecione" } %>
+  <%= render "nascimento_fields", f: f %>
+  <%= ui_campo f, :text_area, :observacoes, "Observações", rows: 3 %>
+  <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar o ministro. O cadastro e o histórico de escalas são mantidos." %>
+  <%= ui_form_acoes f, ministro.persisted? ? registro_com_retorno_path(ministro) : lista_path,
+        salvar: (ministro.persisted? ? "Salvar" : "Cadastrar") %>
+<% end %>

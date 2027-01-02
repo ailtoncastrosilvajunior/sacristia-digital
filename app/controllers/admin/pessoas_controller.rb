@@ -2,9 +2,7 @@
 
 module Admin
   class PessoasController < Admin::BaseController
-    include Admin::ReturnToRedirect
-
-    helper_method :lista_pessoas_path, :retorno_atual, :pessoa_com_retorno_path
+    include Admin::RetornoParaLista
 
     before_action :set_pessoa, only: %i[show edit update destroy]
     before_action :editar_pelo_ministro, only: %i[edit update]
@@ -39,7 +37,7 @@ module Admin
       if @pessoa.valid?(:cadastro) && params[:confirmar_duplicado] != "1" && (@duplicadas = duplicadas_de(@pessoa)).any?
         render :new, status: :unprocessable_entity # avisa e pede confirmação; nada foi salvo
       elsif @pessoa.save(context: :cadastro)
-        redirect_to pessoa_com_retorno_path(@pessoa), notice: "Pessoa cadastrada com sucesso."
+        redirect_to registro_com_retorno_path(@pessoa), notice: "Pessoa cadastrada com sucesso."
       else
         render :new, status: :unprocessable_entity
       end
@@ -51,42 +49,22 @@ module Admin
     def update
       @pessoa.assign_attributes(pessoa_params)
       if @pessoa.save(context: :cadastro)
-        redirect_to pessoa_com_retorno_path(@pessoa), notice: "Pessoa atualizada com sucesso."
+        redirect_to registro_com_retorno_path(@pessoa), notice: "Pessoa atualizada com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
     end
 
     def destroy
-      return redirect_to pessoa_com_retorno_path(@pessoa), alert: "Esta pessoa tem login ou cadastro de ministro e não pode ser excluída." unless @pessoa.removivel?
+      return redirect_to registro_com_retorno_path(@pessoa), alert: "Esta pessoa tem login ou cadastro de ministro e não pode ser excluída." unless @pessoa.removivel?
 
       @pessoa.destroy!
-      redirect_to lista_pessoas_path, notice: "Pessoa removida com sucesso."
+      redirect_to lista_path, notice: "Pessoa removida com sucesso."
     end
 
     private
 
-    # Volta para a lista exatamente como estava (busca, filtros e página). Só aceita endereços da própria
-    # lista de pessoas; qualquer outro valor é ignorado e cai na lista padrão.
-    def lista_pessoas_path
-      raw = safe_return_to_path
-      base = admin_pessoas_path
-      return raw if raw && (raw == base || raw.start_with?("#{base}?"))
-
-      base
-    end
-
-    # O que repassar adiante nos links e formulários: o retorno recebido ou, na própria lista, o endereço atual.
-    def retorno_atual
-      return request.fullpath if action_name == "index"
-
-      lista = lista_pessoas_path
-      lista == admin_pessoas_path && safe_return_to_path.nil? ? nil : lista
-    end
-
-    def pessoa_com_retorno_path(pessoa)
-      admin_pessoa_path(pessoa, return_to: retorno_atual)
-    end
+    def lista_base_path = admin_pessoas_path
 
     # Os 4 números dos cartões de resumo numa única consulta (antes eram 4 COUNTs separados).
     # COUNT(CASE …) em vez de COUNT(*) FILTER: o PostgreSQL do servidor é o 9.3, que não tem FILTER (9.4+).

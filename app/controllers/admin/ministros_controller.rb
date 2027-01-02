@@ -2,6 +2,8 @@
 
 module Admin
   class MinistrosController < Admin::BaseController
+    include Admin::RetornoParaLista
+
     before_action :set_ministro, only: [:show, :edit, :update, :destroy]
 
     def index
@@ -35,7 +37,7 @@ module Admin
     def create
       @ministro = Ministro.new(ministro_params)
       if @ministro.save
-        redirect_to admin_ministro_path(@ministro), notice: "Ministro cadastrado com sucesso."
+        redirect_to registro_com_retorno_path(@ministro), notice: "Ministro cadastrado com sucesso."
       else
         render :new, status: :unprocessable_entity
       end
@@ -46,7 +48,7 @@ module Admin
 
     def update
       if @ministro.update(ministro_params)
-        redirect_to admin_ministro_path(@ministro), notice: "Ministro atualizado com sucesso."
+        redirect_to registro_com_retorno_path(@ministro), notice: "Ministro atualizado com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
@@ -54,10 +56,12 @@ module Admin
 
     def destroy
       @ministro.destroy
-      redirect_to admin_ministros_path, notice: "Ministro removido com sucesso."
+      redirect_to lista_path, notice: "Ministro removido com sucesso."
     end
 
     private
+
+    def lista_base_path = admin_ministros_path
 
     def set_ministro
       @ministro = scoped(Ministro).includes(:user).find(params[:id])

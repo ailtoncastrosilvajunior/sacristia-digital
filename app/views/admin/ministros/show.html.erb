@@ -7,13 +7,11 @@
 <div class="space-y-3">
   <div class="flex flex-wrap items-start justify-between gap-2">
     <div class="min-w-0">
-      <%= link_to "← Ministros", admin_ministros_path, class: "text-xs text-stone-500 hover:text-stone-700" %>
+      <%= ui_voltar "Ministros", lista_path %>
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="text-xl font-semibold text-stone-900 tracking-tight"><%= @ministro.nome %></h1>
         <% if @ministro.sexo.present? %><span class="text-sm text-stone-500"><%= @ministro.sexo %></span><% end %>
-        <span class="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full border <%= @ministro.ativo? ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-stone-100 text-stone-600 border-stone-200" %>">
-          <%= @ministro.ativo? ? "Ativo" : "Inativo" %>
-        </span>
+        <%= ui_pilula (@ministro.ativo? ? "Ativo" : "Inativo"), tom: (@ministro.ativo? ? :verde : :cinza), bolinha: true %>
         <% if user_vinculado %>
           <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full border bg-violet-100 text-violet-900 border-violet-300" title="Usuário vinculado a este ministro">
             <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -41,24 +39,24 @@
         </p>
       <% end %>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <%= link_to "Novo", new_admin_ministro_path, class: "px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors" %>
-      <%= link_to "Editar", edit_admin_ministro_path(@ministro), class: "px-2.5 py-1.5 bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors" %>
-      <%= button_to "Excluir", admin_ministro_path(@ministro), method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir este ministro?" },
-          class: "px-2.5 py-1.5 border border-red-200 text-red-700 hover:bg-red-50 text-sm font-medium rounded-lg bg-white cursor-pointer" %>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <%= ui_botao "Novo", new_admin_ministro_path(return_to: retorno_atual), variante: :secundario %>
+      <%= ui_botao "Editar", edit_admin_ministro_path(@ministro, return_to: retorno_atual) %>
+      <%= ui_botao "Excluir", admin_ministro_path(@ministro, return_to: retorno_atual), variante: :perigo, method: :delete,
+            form: { data: { turbo_confirm: "Excluir o ministro #{@ministro.nome}? A escala e o histórico dele também serão removidos." } } %>
     </div>
   </div>
 
   <% if current_user.admin? %>
     <section class="rounded-lg border px-3 py-2 <%= user_vinculado ? "border-violet-200/90 bg-violet-50/40" : "border-dashed border-amber-200/80 bg-amber-50/30" %>" aria-label="Acesso ao sistema">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 shrink-0">Acesso ao sistema</span>
+        <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 shrink-0">Acesso ao sistema</span>
         <% if user_vinculado %>
           <%= link_to user_vinculado.email, admin_user_path(user_vinculado), class: "font-medium text-violet-800 hover:text-violet-950 break-all underline decoration-violet-300/80 underline-offset-2" %>
           <span class="hidden sm:inline text-stone-300" aria-hidden="true">·</span>
           <span class="flex flex-wrap gap-1">
             <% user_vinculado.perfis.each do |perfil| %>
-              <span class="inline-flex px-1.5 py-0.5 text-[10px] font-semibold rounded bg-white/90 text-violet-950 ring-1 ring-violet-200/80">
+              <span class="inline-flex px-1.5 py-0.5 text-xs font-semibold rounded bg-white/90 text-violet-950 ring-1 ring-violet-200/80">
                 <%= t("user.perfis.#{perfil}", default: perfil.humanize) %>
               </span>
             <% end %>
@@ -81,15 +79,15 @@
 
   <div class="grid grid-cols-3 gap-2">
     <div class="rounded-lg bg-white px-3 py-2 ring-1 ring-stone-200/80" title="Celebrações em que entrou na escala">
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Serviços</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Serviços</p>
       <p class="text-xl font-bold tabular-nums text-sky-800"><%= servicos_ct %></p>
     </div>
     <div class="rounded-lg bg-white px-3 py-2 ring-1 ring-stone-200/80" title="Presença confirmada na escala">
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Confirmados</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Confirmados</p>
       <p class="text-xl font-bold tabular-nums text-emerald-700"><%= confirmados_ct %></p>
     </div>
     <div class="rounded-lg bg-white px-3 py-2 ring-1 ring-stone-200/80" title="Blocos de plantão extra (todas as competências)">
-      <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Plantões</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Plantões</p>
       <p class="text-xl font-bold tabular-nums text-sky-700"><%= plantoes_ct %></p>
     </div>
   </div>
