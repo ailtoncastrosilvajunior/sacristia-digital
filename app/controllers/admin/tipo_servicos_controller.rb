@@ -2,6 +2,8 @@
 
 module Admin
   class TipoServicosController < Admin::BaseController
+    include Admin::RetornoParaLista
+
     before_action :set_tipo_servico, only: [:show, :edit, :update, :destroy]
 
     def index
@@ -12,6 +14,7 @@ module Admin
     end
 
     def show
+      @eventos_ct = @tipo_servico.evento_escalas.count
     end
 
     def new
@@ -21,7 +24,7 @@ module Admin
     def create
       @tipo_servico = TipoServico.new(tipo_servico_params)
       if @tipo_servico.save
-        redirect_to admin_tipo_servico_path(@tipo_servico), notice: "Tipo de serviço cadastrado com sucesso."
+        redirect_to registro_com_retorno_path(@tipo_servico), notice: "Tipo de serviço cadastrado com sucesso."
       else
         render :new, status: :unprocessable_entity
       end
@@ -32,18 +35,24 @@ module Admin
 
     def update
       if @tipo_servico.update(tipo_servico_params)
-        redirect_to admin_tipo_servico_path(@tipo_servico), notice: "Tipo de serviço atualizado com sucesso."
+        redirect_to registro_com_retorno_path(@tipo_servico), notice: "Tipo de serviço atualizado com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
     end
 
     def destroy
-      @tipo_servico.destroy
-      redirect_to admin_tipo_servicos_path, notice: "Tipo de serviço removido com sucesso."
+      if @tipo_servico.destroy
+        redirect_to lista_path, notice: "Tipo de serviço removido com sucesso."
+      else
+        redirect_to registro_com_retorno_path(@tipo_servico),
+                    alert: "Este tipo de serviço já foi usado na escala e não pode ser excluído. Marque como inativo."
+      end
     end
 
     private
+
+    def lista_base_path = admin_tipo_servicos_path
 
     def set_tipo_servico
       @tipo_servico = find_scoped!(TipoServico, params[:id])

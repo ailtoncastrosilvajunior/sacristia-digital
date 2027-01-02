@@ -39,7 +39,7 @@ module UiHelper
     rosa: "text-rose-700", azul: "text-sky-700"
   }.freeze
 
-  CAMPOS_DE_TEXTO = %i[text_field telephone_field email_field number_field password_field text_area date_field time_field].freeze
+  CAMPOS_DE_TEXTO = %i[text_field telephone_field email_field number_field password_field text_area date_field time_field color_field].freeze
 
   def ui(nome)
     CLASSES.fetch(nome)

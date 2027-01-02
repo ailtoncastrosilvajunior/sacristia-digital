@@ -231,3 +231,8 @@ Helper `avatar_pessoa(pessoa, tamanho:)`: iniciais coloridas, estável por nome.
 - **Voltar, Cancelar e Salvar mantêm o contexto.** A lista repassa a própria URL em `return_to` (busca, filtros e página) nos links da linha, em "+ Nova" e nos atalhos; detalhe e formulário repassam adiante (campo oculto via `admin/shared/return_to_hidden`) e o controlador volta a ele depois de salvar ou excluir. Basta o controlador incluir `Admin::RetornoParaLista` e definir `lista_base_path` (exemplos: Pessoas e Ministros); os helpers `lista_path`, `retorno_atual` e `registro_com_retorno_path(registro)` ficam disponíveis nas views. Só é aceito `return_to` que seja a própria lista; qualquer outro valor é ignorado. Sem `return_to`, as URLs ficam limpas.
 - No formulário de edição o "voltar" leva ao detalhe da pessoa; no de criação, à lista.
 - Se o botão leva a outra tela de edição (ex.: pessoa que é ministro), o rótulo diz para onde vai ("Editar ministro").
+
+## CRUDs já no padrão
+
+Pessoas, Grupos, Ministros, Sacerdotes e Tipos de serviço. Para migrar outro: copie a estrutura de um deles (lista com `page_header` + `list_toolbar` + `cartao_lista`; formulário único em `_form` com `form-guard`; detalhe com `ui_voltar`, `ui_botao` e `ui_pilula`), inclua `Admin::RetornoParaLista`, traduza os campos em `pt-BR.yml` e copie o spec `spec/requests/<crud>_padrao_spec.rb` como modelo. `ui_campo` aceita `:color_field` (use `class: "h-11 cursor-pointer p-1"`).
+Ao migrar, confira também o `destroy`: o Rails devolve `false` (e não levanta erro) quando há `restrict_with_error`; avise o motivo em vez de dizer que removeu.

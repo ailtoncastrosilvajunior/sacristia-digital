@@ -1,0 +1,15 @@
+<%= form_with model: [:admin, tipo_servico], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
+  <%= render "admin/shared/return_to_hidden", return_to: retorno_atual %>
+  <%= render "admin/shared/erros", record: tipo_servico %>
+  <%= ui_legenda_obrigatorio %>
+
+  <%= ui_campo f, :text_field, :nome, "Nome", required: true, ajuda: "Ex.: Missa Dominical" %>
+  <%= ui_campo_select f, :tipo_escala, "Tipo de escala",
+        TipoServico::TIPOS_ESCALA.map { |t| [t == "ordinaria" ? "Ordinário" : "Extra", t] }, {}, {},
+        ajuda: "Ordinário: celebrações da rotina. Extra: celebrações avulsas, escaladas à parte." %>
+  <%= ui_campo f, :color_field, :cor_etiqueta, "Cor da etiqueta", value: tipo_servico.cor_etiqueta || "#64748b",
+        class: "h-11 cursor-pointer p-1", ajuda: "Cor usada para identificar este tipo nas escalas e no calendário." %>
+  <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar o tipo. O cadastro e o histórico da escala são mantidos." %>
+  <%= ui_form_acoes f, tipo_servico.persisted? ? registro_com_retorno_path(tipo_servico) : lista_path,
+        salvar: (tipo_servico.persisted? ? "Salvar" : "Cadastrar") %>
+<% end %>

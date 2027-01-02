@@ -1,43 +1,48 @@
-<div class="space-y-6">
-  <div class="flex items-center justify-between">
-    <div>
-      <%= link_to "← Tipos de Serviço", admin_tipo_servicos_path, class: "text-sm text-stone-500 hover:text-stone-700 mb-2 block" %>
-      <h1 class="text-2xl font-semibold text-stone-800"><%= @tipo_servico.nome %></h1>
-      <p class="text-stone-500 mt-1">Detalhes do tipo de serviço</p>
+<% content_for :title, "#{@tipo_servico.nome} — Tipos de serviço" %>
+<% cartao = ui(:cartao) %>
+
+<div class="space-y-4 sm:space-y-5 max-w-3xl">
+  <%= ui_voltar "Tipos de serviço", lista_path %>
+
+  <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+    <span class="h-12 w-12 shrink-0 rounded-xl border border-slate-300" style="background-color: <%= @tipo_servico.cor_etiqueta %>" aria-hidden="true"></span>
+    <div class="flex-1 min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900"><%= @tipo_servico.nome %></h1>
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
+        <%= ui_pilula (@tipo_servico.ativo? ? "Ativo" : "Inativo"), tom: (@tipo_servico.ativo? ? :verde : :cinza), bolinha: true %>
+        <%= ui_pilula (@tipo_servico.ordinario? ? "Ordinário" : "Extra"), tom: :azul %>
+      </div>
     </div>
-    <div class="flex gap-2">
-      <%= link_to "Editar", edit_admin_tipo_servico_path(@tipo_servico),
-          class: "px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white font-medium rounded-lg transition-colors" %>
-      <%= button_to "Excluir", admin_tipo_servico_path(@tipo_servico), method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir este tipo de serviço?" },
-          class: "px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 font-medium rounded-lg transition-colors" %>
+    <div class="flex flex-wrap gap-2">
+      <%= ui_botao "Editar", edit_admin_tipo_servico_path(@tipo_servico, return_to: retorno_atual) %>
+      <% if @eventos_ct.zero? %>
+        <%= ui_botao "Excluir", admin_tipo_servico_path(@tipo_servico, return_to: retorno_atual), variante: :perigo, method: :delete,
+              form: { data: { turbo_confirm: "Excluir o tipo de serviço #{@tipo_servico.nome}?" } } %>
+      <% end %>
     </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-6">
-    <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <section class="<%= cartao %> p-5 sm:p-6">
+    <%= ui_rotulo_secao "Detalhes" %>
+    <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
       <div>
-        <dt class="text-sm font-medium text-stone-500">Nome</dt>
-        <dd class="mt-1 text-stone-800"><%= @tipo_servico.nome %></dd>
+        <dt class="text-xs text-slate-500">Tipo de escala</dt>
+        <dd class="mt-0.5 text-slate-800"><%= @tipo_servico.ordinario? ? "Ordinário" : "Extra" %></dd>
       </div>
       <div>
-        <dt class="text-sm font-medium text-stone-500">Tipo de escala</dt>
-        <dd class="mt-1 text-stone-800"><%= @tipo_servico.ordinario? ? "Ordinário" : "Extra" %></dd>
-      </div>
-      <div>
-        <dt class="text-sm font-medium text-stone-500">Cor da etiqueta</dt>
-        <dd class="mt-1 flex items-center gap-2">
-          <span class="w-6 h-6 rounded border border-stone-200" style="background-color: <%= @tipo_servico.cor_etiqueta %>"></span>
+        <dt class="text-xs text-slate-500">Cor da etiqueta</dt>
+        <dd class="mt-0.5 inline-flex items-center gap-2 tabular-nums text-slate-800">
+          <span class="h-4 w-4 rounded border border-slate-300" style="background-color: <%= @tipo_servico.cor_etiqueta %>" aria-hidden="true"></span>
           <%= @tipo_servico.cor_etiqueta %>
         </dd>
       </div>
       <div>
-        <dt class="text-sm font-medium text-stone-500">Status</dt>
-        <dd class="mt-1">
-          <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full <%= @tipo_servico.ativo? ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600' %>">
-            <%= @tipo_servico.ativo? ? "Ativo" : "Inativo" %>
-          </span>
-        </dd>
+        <dt class="text-xs text-slate-500">Uso na escala</dt>
+        <dd class="mt-0.5 text-slate-800"><%= pluralize(@eventos_ct, "evento", plural: "eventos") %></dd>
       </div>
     </dl>
-  </div>
+    <% unless @eventos_ct.zero? %>
+      <p class="mt-4 text-xs text-slate-500">Já usado na escala, por isso não pode ser excluído. Para tirar de uso, edite e desmarque "Ativo".</p>
+    <% end %>
+  </section>
 </div>

@@ -167,6 +167,11 @@ pt-BR:
         forma_esportula: Forma de Espórtula
         valor_esportula_padrao: Valor Espórtula Padrão
         ativo: Ativo
+      tipo_servico:
+        nome: Nome
+        tipo_escala: Tipo de escala
+        cor_etiqueta: Cor da etiqueta
+        ativo: Ativo
   number:
     format:
       separator: ","
