@@ -11,7 +11,7 @@ export default class extends Controller {
     this.inicial = this.serializar()
     this.enviando = false
     // Formulário reexibido com erros: o que foi digitado ainda não está salvo.
-    this.comErros = this.element.querySelector("[aria-invalid='true']") !== null
+    this.comErros = this.element.querySelector("[aria-invalid='true'], [data-aviso-duplicada]") !== null
 
     this.aoSair = this.aoSair.bind(this)
     this.aoNavegar = this.aoNavegar.bind(this)

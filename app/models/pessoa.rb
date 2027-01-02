@@ -24,6 +24,17 @@ class Pessoa < ApplicationRecord
     valor.to_s.gsub(/\D/, "").sub(/\A55(\d{10,11})\z/, '\1').presence
   end
 
+  # Cadastros parecidos com o que está sendo criado: mesmo telefone ou mesmo nome (sem acento/maiúsculas).
+  def self.possiveis_duplicadas(pessoa, base: all)
+    condicoes = ["#{BuscaTexto.sql('pessoas.nome')} = :nome"]
+    valores = { nome: BuscaTexto.normalizar(pessoa.nome) }
+    if pessoa.telefone_normalizado.present?
+      condicoes << "pessoas.telefone_normalizado = :telefone"
+      valores[:telefone] = pessoa.telefone_normalizado
+    end
+    base.where(condicoes.join(" OR "), valores).where.not(id: pessoa.id).ordenadas_por_nome.limit(5)
+  end
+
   # Pode excluir quem não tem login nem cadastro de ministro.
   def removivel?
     ministro.nil? && users.none?

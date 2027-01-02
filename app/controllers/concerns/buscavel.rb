@@ -15,12 +15,22 @@ module Buscavel
     params[:q].present? || filtros.any? { |f| params[f].present? }
   end
 
-  # Busca textual simples (sem diferenciar maiúsculas) em colunas da tabela.
-  def busca_em(scope, colunas)
-    termo = params[:q].to_s.strip.downcase
+  # Busca textual simples em colunas da tabela, sem diferenciar maiúsculas nem acentos
+  # ("jose" acha "José"). Com `telefone:` (coluna só com dígitos), um termo que parece telefone
+  # também é procurado por dígitos: "(85) 99999-1234", "85999991234" e "99999" acham o mesmo número.
+  def busca_em(scope, colunas, telefone: nil)
+    termo = params[:q].to_s.strip
     return scope if termo.blank?
 
-    like = "%#{ActiveRecord::Base.sanitize_sql_like(termo)}%"
-    scope.where(colunas.map { |c| "LOWER(#{c}) LIKE :q" }.join(" OR "), q: like)
+    condicoes = colunas.map { |c| "#{BuscaTexto.sql(c)} LIKE :q" }
+    valores = { q: "%#{ActiveRecord::Base.sanitize_sql_like(BuscaTexto.normalizar(termo))}%" }
+
+    digitos = telefone && termo.match?(/\A[\d\s().+-]+\z/) ? Pessoa.normalizar_telefone(termo) : nil
+    if digitos
+      condicoes << "#{telefone} LIKE :digitos"
+      valores[:digitos] = "%#{digitos}%"
+    end
+
+    scope.where(condicoes.join(" OR "), valores)
   end
 end

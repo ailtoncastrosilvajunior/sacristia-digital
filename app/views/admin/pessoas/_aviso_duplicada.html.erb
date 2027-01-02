@@ -1,0 +1,20 @@
+<%# Aviso de possível cadastro duplicado ao criar uma pessoa. Locals: duplicadas.
+    Não grava nada: o botão "Cadastrar mesmo assim" reenvia o formulário com confirmar_duplicado=1. %>
+<div class="rounded-xl bg-amber-50 ring-1 ring-amber-200 p-4 text-sm text-amber-900" role="alert" tabindex="-1"
+     data-controller="form-errors-focus" data-aviso-duplicada aria-labelledby="duplicada-titulo">
+  <h2 id="duplicada-titulo" class="font-semibold">Já existe cadastro parecido. Confira antes de criar outro:</h2>
+  <ul class="mt-2 space-y-1">
+    <% duplicadas.each do |outra| %>
+      <li>
+        <%= link_to outra.nome, admin_pessoa_path(outra), target: "_blank", rel: "noopener",
+              class: "font-medium underline underline-offset-2 hover:text-amber-950" %>
+        <span class="text-amber-800">
+          <%= [(telefone_formatado(outra) if outra.telefone.present?), outra.email, (outra.ativo? ? nil : "inativa")].compact.join(" · ") %>
+          (abre em outra aba)
+        </span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="mt-2">Se é outra pessoa, use <strong>Cadastrar mesmo assim</strong>.</p>
+  <%= hidden_field_tag :confirmar_duplicado, "1" %>
+</div>

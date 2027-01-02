@@ -15,7 +15,7 @@ module Admin
       coordenadores = base.where(id: Participacao.ativas.where(papel: "coordenador").select(:pessoa_id))
       @resumo = resumo_de(base, coordenadores)
 
-      scope = busca_em(base, %w[nome nome_completo email telefone])
+      scope = busca_em(base, %w[nome nome_completo email telefone], telefone: "pessoas.telefone_normalizado")
       scope = scope.where(ativo: params[:status] == "ativo") if %w[ativo inativo].include?(params[:status])
       scope = scope.merge(sem_telefone) if params[:telefone] == "sem"
       scope = scope.merge(coordenadores) if params[:papel] == "coordenador"
@@ -36,7 +36,9 @@ module Admin
 
     def create
       @pessoa = Pessoa.new(pessoa_params)
-      if @pessoa.save(context: :cadastro)
+      if @pessoa.valid?(:cadastro) && params[:confirmar_duplicado] != "1" && (@duplicadas = duplicadas_de(@pessoa)).any?
+        render :new, status: :unprocessable_entity # avisa e pede confirmação; nada foi salvo
+      elsif @pessoa.save(context: :cadastro)
         redirect_to pessoa_com_retorno_path(@pessoa), notice: "Pessoa cadastrada com sucesso."
       else
         render :new, status: :unprocessable_entity
@@ -96,6 +98,10 @@ module Admin
         Arel.sql("COUNT(CASE WHEN pessoas.telefone_normalizado IS NULL THEN 1 END)")
       )
       { total: total, ativas: ativas, coordenadores: coordenadores_n, sem_telefone: sem_telefone }
+    end
+
+    def duplicadas_de(pessoa)
+      Pessoa.possiveis_duplicadas(pessoa, base: scoped(Pessoa))
     end
 
     def set_pessoa
