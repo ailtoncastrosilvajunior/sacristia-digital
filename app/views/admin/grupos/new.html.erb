@@ -1,4 +1,4 @@
 <% content_for :title, "Novo grupo" %>
-<%= render layout: "shared/ui/form_page", locals: { titulo: "Novo grupo", voltar_texto: "Grupos", voltar_para: admin_grupos_path } do %>
+<%= render layout: "shared/ui/form_page", locals: { titulo: "Novo grupo", voltar_texto: "Grupos", voltar_para: lista_path } do %>
   <%= render "form", grupo: @grupo %>
 <% end %>

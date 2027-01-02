@@ -43,8 +43,15 @@ module Admin
       voltar alert: "Neste grupo, a entrada e a saída são feitas no cadastro de ministros." if @grupo.sistema?
     end
 
+    # Volta ao grupo mantendo o retorno à lista de grupos (busca, filtros, página), se veio dela.
     def voltar(**flash)
-      redirect_to admin_grupo_path(@grupo), **flash
+      redirect_to admin_grupo_path(@grupo, return_to: retorno_da_lista), **flash
+    end
+
+    def retorno_da_lista
+      raw = params[:return_to].to_s
+      base = admin_grupos_path
+      raw if raw == base || raw.start_with?("#{base}?")
     end
   end
 end

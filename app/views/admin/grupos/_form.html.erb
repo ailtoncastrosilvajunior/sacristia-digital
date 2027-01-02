@@ -1,8 +1,9 @@
 <%= form_with model: [:admin, grupo], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
+  <%= render "admin/shared/return_to_hidden", return_to: retorno_atual %>
   <%= render "admin/shared/erros", record: grupo %>
   <%= ui_legenda_obrigatorio %>
-  <%= ui_campo f, :text_field, :nome, "Nome", required: true %>
-  <%= ui_campo f, :text_area, :descricao, "Descrição", rows: 3 %>
+  <%= ui_campo f, :text_field, :nome, "Nome", required: true, ajuda: "Como aparece nas listas. Ex.: Coroinhas, Liturgia" %>
+  <%= ui_campo f, :text_area, :descricao, "Descrição", rows: 3, ajuda: "Opcional. Aparece no cartão do grupo." %>
   <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar o grupo. O cadastro e o histórico são mantidos." %>
-  <%= ui_form_acoes f, grupo.persisted? ? admin_grupo_path(grupo) : admin_grupos_path %>
+  <%= ui_form_acoes f, grupo.persisted? ? registro_com_retorno_path(grupo) : lista_path %>
 <% end %>

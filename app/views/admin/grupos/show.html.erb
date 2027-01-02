@@ -3,7 +3,7 @@
 <% campo = ui(:campo) %>
 
 <div class="space-y-4 sm:space-y-5 max-w-5xl">
-  <%= ui_voltar "Grupos", admin_grupos_path %>
+  <%= ui_voltar "Grupos", lista_path %>
 
   <div class="<%= cartao %> p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
     <div class="flex-1 min-w-0">
@@ -14,13 +14,14 @@
       <p class="mt-2 text-sm text-slate-600">
         <%= pluralize(@participacoes.size, "participante", plural: "participantes") %> ·
         <%= pluralize(@participacoes.count(&:coordenador?), "coordenador", plural: "coordenadores") %>
-        <% unless @grupo.ativo? %> · <span class="font-medium text-rose-700">Inativo</span><% end %>
       </p>
+      <% unless @grupo.ativo? %><div class="mt-2"><%= ui_pilula "Inativo", tom: :cinza, bolinha: true %></div><% end %>
     </div>
     <div class="flex flex-wrap gap-2">
-      <%= ui_botao "Editar", edit_admin_grupo_path(@grupo) %>
+      <%= ui_botao "Editar", edit_admin_grupo_path(@grupo, return_to: retorno_atual) %>
       <% unless @grupo.sistema? %>
-        <%= ui_botao "Excluir", admin_grupo_path(@grupo), variante: :perigo, method: :delete, form: { data: { turbo_confirm: "Excluir este grupo?" } } %>
+        <%= ui_botao "Excluir", admin_grupo_path(@grupo, return_to: retorno_atual), variante: :perigo, method: :delete,
+              form: { data: { turbo_confirm: "Excluir o grupo #{@grupo.nome}?" } } %>
       <% end %>
     </div>
   </div>
@@ -31,6 +32,7 @@
     </p>
   <% else %>
     <%= form_with scope: :participacao, url: admin_grupo_participacoes_path(@grupo), class: "#{cartao} p-4 flex flex-col sm:flex-row gap-3" do |f| %>
+      <%= hidden_field_tag :return_to, retorno_atual if retorno_atual %>
       <%= f.select :pessoa_id, @disponiveis.map { |p| [[p.nome, p.telefone.presence].compact.join(" · "), p.id] },
                    { include_blank: "Adicionar pessoa..." }, required: true, class: campo, aria: { label: "Pessoa" } %>
       <%= f.select :papel, Participacao::PAPEIS.map { |p| [p.capitalize, p] }, {}, class: "#{campo} sm:max-w-48", aria: { label: "Papel" } %>
@@ -54,9 +56,9 @@
           <% end %>
           <div class="flex gap-2 ml-auto">
             <%= ui_botao (p.coordenador? ? "Tornar membro" : "Tornar coordenador"), admin_grupo_participacao_path(@grupo, p),
-                       variante: :acao, method: :patch, params: { participacao: { papel: p.coordenador? ? "membro" : "coordenador" } } %>
+                       variante: :acao, method: :patch, params: { return_to: retorno_atual, participacao: { papel: p.coordenador? ? "membro" : "coordenador" } }.compact %>
             <% unless @grupo.sistema? %>
-              <%= ui_botao "Remover", admin_grupo_participacao_path(@grupo, p), variante: :acao_perigo, method: :delete,
+              <%= ui_botao "Remover", admin_grupo_participacao_path(@grupo, p, return_to: retorno_atual), variante: :acao_perigo, method: :delete,
                             form: { data: { turbo_confirm: "Encerrar a participação?" } } %>
             <% end %>
           </div>

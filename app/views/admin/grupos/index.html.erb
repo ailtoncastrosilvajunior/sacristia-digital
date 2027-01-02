@@ -9,7 +9,7 @@
 
 <div class="space-y-4 sm:space-y-5">
   <%= render layout: "shared/ui/page_header", locals: { titulo: "Grupos", subtitulo: "Ministérios, pastorais e equipes" } do %>
-    <%= ui_botao "+ Novo grupo", new_admin_grupo_path %>
+    <%= ui_botao "+ Novo grupo", new_admin_grupo_path(return_to: retorno_atual) %>
   <% end %>
 
   <%= render "shared/ui/stat_cards", cartoes: cartoes %>
@@ -21,13 +21,19 @@
 
   <%= turbo_frame_tag "lista", target: "_top" do %>
     <% if @grupos.empty? %>
-      <div class="<%= ui(:cartao) %>"><%= ui_lista_vazia "Nenhum grupo encontrado." %></div>
+      <div class="<%= ui(:cartao) %>">
+        <% if lista_filtrada?(:status, :coordenacao) %>
+          <%= ui_lista_vazia "Nenhum grupo encontrado.", dica: "Mude a busca ou limpe os filtros." %>
+        <% else %>
+          <%= ui_lista_vazia "Nenhum grupo cadastrado.", dica: "Use “+ Novo grupo” para criar o primeiro." %>
+        <% end %>
+      </div>
     <% end %>
     <div class="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <% @grupos.each do |grupo| %>
         <% participantes = @participacoes.fetch(grupo.id, []) %>
         <% coordenadores = participantes.select(&:coordenador?).map { |p| p.pessoa.nome } %>
-        <%= link_to admin_grupo_path(grupo), class: "group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm hover:border-sky-300 hover:shadow-md transition-all #{'opacity-60' unless grupo.ativo?}" do %>
+        <%= link_to registro_com_retorno_path(grupo), class: "group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm hover:border-sky-300 hover:shadow-md transition-all #{'bg-slate-50' unless grupo.ativo?}" do %>
           <span class="flex items-start justify-between gap-2">
             <span class="text-lg font-semibold text-slate-900 group-hover:text-sky-800"><%= grupo.nome %></span>
             <% unless grupo.ativo? %><%= ui_pilula "Inativo" %><% end %>
@@ -36,12 +42,12 @@
           <span class="mt-4 flex items-center justify-between gap-3">
             <span class="flex -space-x-2">
               <% participantes.first(5).each do |p| %>
-                <%= avatar_pessoa(p.pessoa, tamanho: "w-8 h-8 text-[11px] ring-2 ring-white") %>
+                <%= avatar_pessoa(p.pessoa, tamanho: "w-8 h-8 text-xs ring-2 ring-white") %>
               <% end %>
             </span>
             <span class="text-sm font-medium tabular-nums text-slate-600"><%= pluralize(participantes.size, "participante", plural: "participantes") %></span>
           </span>
-          <span class="mt-3 block truncate border-t border-slate-100 pt-3 text-xs <%= coordenadores.any? ? 'text-amber-800' : 'text-slate-400' %>">
+          <span class="mt-3 block truncate border-t border-slate-100 pt-3 text-xs <%= coordenadores.any? ? 'text-amber-800' : 'text-slate-500' %>">
             <%= coordenadores.any? ? "★ #{coordenadores.join(', ')}" : "Sem coordenador" %>
           </span>
         <% end %>
