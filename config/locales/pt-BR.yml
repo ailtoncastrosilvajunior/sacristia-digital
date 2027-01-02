@@ -60,6 +60,8 @@ pt-BR:
     models:
       user: Usuário
       ministro: Ministro
+      pessoa: Pessoa
+      grupo: Grupo
       sacerdote: Sacerdote
       tipo_servico: Tipo de Serviço
       calendario_base: Calendário Base
@@ -109,12 +111,30 @@ pt-BR:
         password: Senha
         password_confirmation: Confirmação da senha
         current_password: Senha atual
+      pessoa:
+        nome: Nome
+        nome_completo: Nome completo
+        email: E-mail
+        telefone: Telefone
+        sexo: Sexo
+        nascimento_dia: Dia do nascimento
+        nascimento_mes: Mês do nascimento
+        nascimento_ano: Ano do nascimento
+        ativo: Ativo
+        observacoes: Observações
+      grupo:
+        nome: Nome
+        descricao: Descrição
+        ativo: Ativo
       ministro:
         nome: Nome curto
         nome_completo: Nome completo
         email: E-mail
         telefone: Telefone
         sexo: Sexo
+        nascimento_dia: Dia do nascimento
+        nascimento_mes: Mês do nascimento
+        nascimento_ano: Ano do nascimento
         ativo: Ativo
         observacoes: Observações
       calendario_base:

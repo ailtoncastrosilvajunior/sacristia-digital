@@ -62,7 +62,26 @@
         <%= ui_campo_caixa f, :ativo, "Ativo" %>
         <%= ui_form_acoes f, "#" %>
       <% end %>
-      <%= render "admin/shared/erros", record: Pessoa.new.tap(&:valid?) %>
+    </div>
+  </section>
+
+  <section>
+    <%= secao.call("Formulário com erro (resumo, campo e grupo de campos)") %>
+    <div class="<%= exemplo %> max-w-2xl space-y-5">
+      <% com_erro = Pessoa.new(nascimento_dia: 31, nascimento_mes: 2).tap { |pessoa| pessoa.valid?(:cadastro) } %>
+      <%= form_with model: com_erro, url: "#", method: :get, html: { class: "space-y-5" } do |f| %>
+        <%= render "admin/shared/erros", record: com_erro, focar: false %>
+        <%= ui_legenda_obrigatorio %>
+        <%= ui_campo f, :text_field, :nome, "Nome", required: true, ajuda: "A mensagem do erro vem abaixo do campo; a dica continua visível." %>
+        <%= ui_fieldset f, :nascimento, "Data de nascimento", ajuda: "O ano é opcional.", atributos: %i[nascimento_dia nascimento_mes nascimento_ano] do %>
+          <% grupo = ui_id_erro_grupo(f, :nascimento) %>
+          <div class="grid grid-cols-3 gap-3">
+            <%= ui_campo f, :number_field, :nascimento_dia, "Dia", min: 1, max: 31, erro_inline: false, descrito_por: grupo %>
+            <%= ui_campo_select f, :nascimento_mes, "Mês", ui_meses, { include_blank: "Mês" }, {}, erro_inline: false, descrito_por: grupo %>
+            <%= ui_campo f, :number_field, :nascimento_ano, "Ano", min: 1900, erro_inline: false, descrito_por: grupo %>
+          </div>
+        <% end %>
+      <% end %>
     </div>
   </section>
 

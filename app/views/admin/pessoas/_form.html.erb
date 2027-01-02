@@ -1,19 +1,25 @@
-<%= form_with model: [:admin, pessoa], local: true, html: { class: "space-y-5" } do |f| %>
+<%= form_with model: [:admin, pessoa], local: true, html: { class: "space-y-5", data: { controller: "form-guard" } } do |f| %>
   <%= render "admin/shared/erros", record: pessoa %>
+  <%= ui_legenda_obrigatorio %>
 
-  <%= ui_campo f, :text_field, :nome, "Nome", required: true %>
-  <%= ui_campo f, :text_field, :nome_completo, "Nome completo" %>
+  <%= ui_campo f, :text_field, :nome, "Nome", required: true,
+        ajuda: "Como a pessoa é chamada nas listas e escalas. Ex.: Dona Lurdes" %>
+  <%= ui_campo f, :text_field, :nome_completo, "Nome completo", ajuda: "Usado em recibos e documentos." %>
   <div class="grid gap-5 sm:grid-cols-2">
-    <%= ui_campo f, :telephone_field, :telefone, "Telefone", placeholder: "(00) 00000-0000" %>
-    <%= ui_campo f, :email_field, :email, "E-mail" %>
+    <%= ui_campo f, :telephone_field, :telefone, "Telefone", ajuda: "Com DDD. Ex.: (85) 99999-1234", autocomplete: "off" %>
+    <%= ui_campo f, :email_field, :email, "E-mail", autocomplete: "off" %>
   </div>
   <%= ui_campo_select f, :sexo, "Sexo", Ministro::SEXOS, { include_blank: "Não informado" } %>
-  <div class="grid grid-cols-3 gap-3">
-    <%= ui_campo f, :number_field, :nascimento_dia, "Dia", min: 1, max: 31 %>
-    <%= ui_campo f, :number_field, :nascimento_mes, "Mês", min: 1, max: 12 %>
-    <%= ui_campo f, :number_field, :nascimento_ano, "Ano", min: 1900, max: Date.current.year %>
-  </div>
+  <%= ui_fieldset f, :nascimento, "Data de nascimento", ajuda: "O ano é opcional.",
+        atributos: %i[nascimento_dia nascimento_mes nascimento_ano] do %>
+    <% grupo = ui_id_erro_grupo(f, :nascimento) %>
+    <div class="grid grid-cols-3 gap-3">
+      <%= ui_campo f, :number_field, :nascimento_dia, "Dia", min: 1, max: 31, inputmode: "numeric", erro_inline: false, descrito_por: grupo %>
+      <%= ui_campo_select f, :nascimento_mes, "Mês", ui_meses, { include_blank: "Mês" }, {}, erro_inline: false, descrito_por: grupo %>
+      <%= ui_campo f, :number_field, :nascimento_ano, "Ano", min: 1900, max: Date.current.year, inputmode: "numeric", erro_inline: false, descrito_por: grupo %>
+    </div>
+  <% end %>
   <%= ui_campo f, :text_area, :observacoes, "Observações", rows: 3 %>
-  <%= ui_campo_caixa f, :ativo, "Ativo" %>
-  <%= ui_form_acoes f, admin_pessoas_path %>
+  <%= ui_campo_caixa f, :ativo, "Ativo", ajuda: "Desmarque para inativar a pessoa. O cadastro e o histórico são mantidos." %>
+  <%= ui_form_acoes f, pessoa.persisted? ? admin_pessoa_path(pessoa) : admin_pessoas_path %>
 <% end %>

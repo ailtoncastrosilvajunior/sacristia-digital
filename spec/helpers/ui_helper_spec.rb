@@ -62,9 +62,67 @@ RSpec.describe UiHelper, type: :helper do
 
     it "gera rótulo e campo com as classes do guia" do
       html = helper.ui_campo(form, :text_field, :nome, "Nome", required: true, ajuda: "Dica")
-      expect(html).to include('for="pessoa_nome"', ">Nome<", "rounded-xl", "required", "Dica")
+      expect(html).to include('for="pessoa_nome"', "Nome", "rounded-xl", "required", "Dica")
       expect(html).to include("focus:ring-sky-600", "text-base") # foco visível; 16px no celular (sem zoom no iPhone)
       expect(html).not_to include("ring-sky-500/20")
+    end
+
+    it "marca o rótulo dos campos obrigatórios com asterisco" do
+      html = helper.ui_campo(form, :text_field, :nome, "Nome", required: true)
+      expect(html).to include('Nome <span class="text-rose-700" aria-hidden="true">*</span>')
+      expect(helper.ui_campo(form, :text_field, :nome_completo, "Nome completo")).not_to include("*")
+    end
+
+    it "liga a dica ao campo por aria-describedby" do
+      html = helper.ui_campo(form, :text_field, :nome, "Nome", ajuda: "Ex.: Dona Lurdes")
+      expect(html).to include('aria-describedby="pessoa_nome_ajuda"', 'id="pessoa_nome_ajuda"', "Ex.: Dona Lurdes")
+      expect(html).not_to include("aria-invalid")
+    end
+
+    context "com erro no campo" do
+      before { form.object.errors.add(:nome, :blank) }
+
+      it "mostra a mensagem abaixo do campo, marca aria-invalid e troca a borda inteira" do
+        html = helper.ui_campo(form, :text_field, :nome, "Nome", ajuda: "Dica")
+        campo = Nokogiri::HTML.fragment(html).at_css("input")
+        expect(campo["aria-invalid"]).to eq("true")
+        expect(campo["aria-describedby"]).to eq("pessoa_nome_erro pessoa_nome_ajuda")
+        expect(campo["class"]).to include("border-rose-500")
+        expect(campo["class"]).not_to include("border-slate-300") # sem cor conflitante: a classe inteira é trocada
+        expect(campo["data-classe-normal"]).to include("border-slate-300") # para o JS tirar o erro quando o valor ficar válido
+        expect(html).not_to include("field_with_errors")
+        expect(html).to include('id="pessoa_nome_erro"')
+      end
+
+      it "não repete a mensagem quando ela é mostrada pelo grupo (erro_inline: false)" do
+        html = helper.ui_campo(form, :text_field, :nome, "Nome", erro_inline: false, descrito_por: "pessoa_nascimento_erro")
+        expect(html).to include('aria-invalid="true"', 'aria-describedby="pessoa_nascimento_erro"')
+        expect(html).not_to include('id="pessoa_nome_erro"')
+      end
+
+      it "vale também para select" do
+        form.object.errors.add(:sexo, :blank)
+        html = helper.ui_campo_select(form, :sexo, "Sexo", %w[M F])
+        expect(html).to include('aria-invalid="true"', 'id="pessoa_sexo_erro"', "border-rose-500")
+      end
+    end
+
+    it "agrupa campos num fieldset com legenda e junta as mensagens do grupo" do
+      form.object.errors.add(:nascimento_dia, "não existe neste mês")
+      html = helper.ui_fieldset(form, :nascimento, "Data de nascimento", atributos: %i[nascimento_dia nascimento_mes], ajuda: "Ano opcional") { "CAMPOS".html_safe }
+      expect(html).to include("<fieldset", "<legend", "Data de nascimento", "CAMPOS", "Ano opcional")
+      expect(html).to include('id="pessoa_nascimento_erro"', "não existe neste mês", 'aria-describedby="pessoa_nascimento_ajuda pessoa_nascimento_erro"')
+    end
+
+    it "tem legenda de obrigatório e lista de meses por extenso" do
+      expect(helper.ui_legenda_obrigatorio).to include("campo obrigatório")
+      expect(helper.ui_meses.first).to eq(["Janeiro", 1])
+      expect(helper.ui_meses.size).to eq(12)
+    end
+
+    it "liga a dica da caixa de seleção ao campo" do
+      html = helper.ui_campo_caixa(form, :ativo, "Ativo", ajuda: "Desmarque para inativar.")
+      expect(html).to include('aria-describedby="pessoa_ativo_ajuda"', "Desmarque para inativar.")
     end
 
     it "recusa tipo de campo desconhecido" do

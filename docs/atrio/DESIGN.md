@@ -101,12 +101,17 @@ w-full rounded-xl border border-slate-300 bg-white text-base text-slate-900 sm:t
 
 - Altura e padding vêm do CSS base (`min-height 2.75rem`), não repita na classe.
 - Letra `text-base` no celular (16 px): abaixo disso o iPhone dá zoom ao tocar no campo. Caixa de seleção com 20 px e linha de 44 px.
-- **Rótulo** acima: `block text-sm font-medium text-slate-700 mb-1`. Campo obrigatório leva `required`.
+- **Rótulo** acima: `block text-sm font-medium text-slate-700 mb-1`. Campo obrigatório leva `required` (o `ui_campo` acrescenta o "*" no rótulo; o formulário mostra `ui_legenda_obrigatorio` no alto).
+- **Dica** sob o campo, com `ajuda:`: diga o formato ou o uso ("Com DDD. Ex.: (85) 99999-1234"). Nada de placeholder no lugar do rótulo ou da dica: ele some ao digitar.
 - Grupos de campos: `grid gap-5 sm:grid-cols-2`; datas em 3 colunas `grid-cols-3 gap-3`.
 - Caixa de seleção: `rounded border-slate-300 text-slate-700` com o rótulo ao lado (`flex items-center gap-2`).
 - Texto de ajuda sob o campo: `mt-1 text-xs text-slate-500`.
-- Erro de campo (proposto): `mt-1 text-xs text-rose-700` e borda `border-rose-400`. Erros gerais da gravação aparecem no bloco do topo (2.9).
-- Ações do formulário no rodapé: `flex gap-3 pt-4`, primário "Salvar" + secundário "Cancelar".
+- **Erro de campo:** `ui_campo`, `ui_campo_select` e `ui_campo_caixa` mostram a mensagem logo abaixo do campo (`mt-1 text-xs font-medium text-rose-700`), trocam a classe inteira para `campo_erro` (borda e anel `rose`; nunca somar `border-rose` à classe normal) e marcam `aria-invalid` e `aria-describedby`. O JS `form-guard` tira o erro assim que o valor fica válido.
+- **Campos que formam uma coisa só** (dia/mês/ano): `ui_fieldset` com legenda, cada campo com `erro_inline: false` e `descrito_por: ui_id_erro_grupo(f, :nome)`; a mensagem sai uma vez, abaixo do grupo. Mês é `select` com nome por extenso (`ui_meses`), não número.
+- **Caixa de seleção** com efeito que não é óbvio leva dica: `ui_campo_caixa f, :ativo, "Ativo", ajuda: "..."`.
+- Ações do formulário no rodapé: `flex gap-3 pt-4`, primário "Salvar" + secundário "Cancelar". Cancelar volta ao detalhe quando é edição, e à lista quando é cadastro novo.
+- **Formulário com `data-controller="form-guard"`:** pergunta antes de sair com alterações não salvas (link, Cancelar, fechar a aba) e nunca quando nada mudou.
+- **Nomes dos campos nas mensagens** vêm de `activerecord.attributes.<modelo>` em `pt-BR.yml`: todo modelo novo com formulário precisa da seção, senão a mensagem sai com o nome técnico ("Nascimento dia não existe...").
 
 
 ### 2.3 Cabeçalho de página
@@ -166,7 +171,7 @@ Use **tabela** só para dados numéricos ou com muitas colunas (financeiro, rela
 4. **Aviso informativo** (ex.: grupo mantido pelo sistema): `rounded-2xl bg-sky-50 ring-1 ring-sky-100 px-5 py-4 text-sm text-sky-900`.
 5. **Histórico:** itens encerrados ficam ao fim da lista, com o nome em `text-slate-600`, a pílula "Encerrada" e a data final (sem `opacity-*`).
 
-**Bloco de erros de gravação** (parcial `admin/shared/erros`): `rounded-lg bg-red-50 p-4 text-red-800 text-sm` com lista. Aparece no topo do formulário.
+**Bloco de erros de gravação** (parcial `admin/shared/erros`): resumo `rounded-xl bg-rose-50 ring-1 ring-rose-200 p-4 text-sm text-rose-800` no topo do formulário, com título "Não foi possível salvar. Confira:" e um link por erro que leva o foco ao campo. Recebe o foco ao reexibir o formulário (`form-errors-focus`) e é anunciado como alerta. Cada campo também mostra a sua mensagem.
 
 ### 2.10 Pílulas e etiquetas
 - Pílula: sempre com anel (`ring-1`) no tom semântico, `ui_pilula`; bolinha só quando for status.
@@ -191,7 +196,7 @@ Helper `avatar_pessoa(pessoa, tamanho:)`: iniciais coloridas, estável por nome.
 ## 3. Comportamentos
 
 1. **Listas filtram sem recarregar** (Turbo Frame) e mantêm o estado na URL, para voltar e compartilhar.
-2. **Criar, editar e excluir** voltam à lista com toast, ou ao detalhe. Erro de validação reexibe o formulário e rola até o bloco de erros (`form_errors_focus`); **(proposto)** levar o foco ao primeiro campo com erro.
+2. **Criar, editar e excluir** voltam à lista com toast, ou ao detalhe. Erro de validação reexibe o formulário com os valores digitados, rola até o resumo de erros e leva o foco a ele (`form_errors_focus`); o link de cada item leva o foco ao campo.
 3. **Um clique, um efeito.** Ações em lote usam seleção com caixas e uma barra de ação que aparece ao selecionar (proposto, para a validação de presença).
 4. **Desktop e celular:** o que é grade no desktop empilha no celular; nunca rolagem horizontal, exceto tabelas densas dentro do `list_frame`.
 5. **Texto em português do Brasil**, sem jargão técnico: "Reunião", não "Evento", quando for de grupo; datas `dd/mm/aaaa`; horas `19:30`; dinheiro `R$ 1.234,56`; telefone `(11) 99999-9999`.
